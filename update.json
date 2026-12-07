@@ -1,6 +1,6 @@
 {
-  "version": "2.12.12",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.12-arm64.apk",
-  "bytes": 17743827,
-  "notes": "Spotter sign-in and registration refresh, transparent green brand mark, profile drawer updates, and GitHub update feed configured in-app."
+  "version": "2.12.13",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.13-arm64.apk",
+  "bytes": 17748815,
+  "notes": "Spotify-style settings and animated side panel, monthly listening stats from real history, notification controls, support contact, transparent green Spotter mark, and package ID dev.yashksp.spotter. Install as a new app because the package ID changed."
 }
