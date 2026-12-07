@@ -1,4 +1,4 @@
-Spotters 2.12.2 — Android APK
+Spotter 2.12.2 — Android APK
 
 File: Spotters-2.12.2-arm64.apk
 Architecture: ARM64 (arm64-v8a)
