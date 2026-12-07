@@ -1,6 +1,6 @@
 {
-  "version": "2.12.11",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.11-arm64.apk",
-  "bytes": 17743787,
-  "notes": "Updated Spotter auth flow with a green transparent mark, Supabase registration name field, simplified signed-out options, and refreshed account drawer."
+  "version": "2.12.12",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.12-arm64.apk",
+  "bytes": 17743827,
+  "notes": "Spotter sign-in and registration refresh, transparent green brand mark, profile drawer updates, and GitHub update feed configured in-app."
 }
