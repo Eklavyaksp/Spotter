@@ -1,12 +1,9 @@
-# Spotter Android preview
+# Spotter Android APK
 
-Latest preview APK for Spotter (Android ARM64).
+Latest ARM64 APK for Android phones.
 
-## Install
-Download `Spotter-preview-2.12.9.apk` on your Android phone and open it. Android may ask you to allow installs from your browser or file manager.
+Version 2.12.10 (code 86). Built from the Spotter Android project and signed with the workspace Android debug key. APK signature and package metadata were checked after build.
 
-This preview is signed with a development key. It will install as a fresh app, but Android will reject it as an in-place update if the existing Spotter install was signed with another certificate. Keep the existing app until you have confirmed this preview works.
+**Install note:** this development-signed build installs as a fresh app. Android may refuse an in-place update if the Spotter app already on your phone was signed with another key. Keep your current install until you have checked this build.
 
-Build: 2.12.9 (code 86). The APK build and signature were verified; it has not been device-tested.
-
-This preview includes the updated Spotter login UI and wave logo, account side panel and listening stats, password recovery OTP flow, playlist link lookup, dock blur adjustment, and the Spotter web-link handler. Account linking, 2FA, remote playback across devices, full artist onboarding, and device verification are still incomplete.
+The update feed in `update.json` points to the APK in this repository. Only install APKs from this repository or the official Spotter source you trust.

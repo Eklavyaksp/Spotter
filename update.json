@@ -1,6 +1,6 @@
 {
-  "version": "2.12.9",
-  "url": "https://github.com/Eklavyaksp/Spotter/releases/download/preview-2.12.9/Spotter-preview-2.12.9.apk",
-  "bytes": 17833163,
-  "notes": "Spotter login UI and wave logo, profile panel, listening stats, recovery OTP UI, playlist link lookup, dock performance tuning, and Spotter link handling. Development-signed preview."
+  "version": "2.12.10",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.10-arm64.apk",
+  "bytes": 17749311,
+  "notes": "Spotter green three-bar logo applied to login and launcher icons. Updated app build with native account, settings, and authentication improvements."
 }
