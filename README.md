@@ -5,7 +5,7 @@ Download: [Spotter 2.12.5 APK](Spotter-2.12.5-arm64.apk)
 - Architecture: ARM64 (arm64-v8a)
 - Minimum Android version: Android 8.0 (API 26)
 - Version code: 82
-- APK size: 39 MB
+- APK size: 18 MB
 
 ## Install
 
