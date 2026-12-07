@@ -1,6 +1,6 @@
 {
-  "version": "2.12.13",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.13-arm64.apk",
-  "bytes": 17748815,
-  "notes": "Spotify-style settings and animated side panel, monthly listening stats from real history, notification controls, support contact, transparent green Spotter mark, and package ID dev.yashksp.spotter. Install as a new app because the package ID changed."
+  "version": "2.12.14",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.14-arm64.apk",
+  "bytes": 18896959,
+  "notes": "Integrated the supplied animated green Spotter logo and centered the React auth design in the native Spotter login/register screens. Supabase sign-in, signup OTP, and password-recovery OTP flows are preserved. Same package and signing key; update in-app or install over 2.12.13."
 }

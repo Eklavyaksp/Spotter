@@ -2,8 +2,6 @@
 
 Latest ARM64 APK for Android phones.
 
-Version 2.12.13 (code 89). Package: `dev.yashksp.spotter`. Built from the Spotter Android project and signed with the workspace Android debug key. Package metadata and APK signature were checked after build. The APK is configured to read the update feed in this repository.
+Version 2.12.14 (code 90). Package: `dev.yashksp.spotter`. The supplied React login design and Spotter logo are now integrated into Spotter's native Android auth screens. Supabase sign-in, registration OTP, and password-recovery OTP keep using the existing Spotter auth flow. The update feed is configured in the app.
 
-**Install note:** the package ID changed from earlier builds, so this installs as a separate app rather than updating the old package. Android may also refuse an in-place update if a prior Spotter build was signed with another key. Keep the old install until you have checked this build.
-
-Only install APKs from this repository or the official Spotter source you trust.
+This build uses the same package ID and workspace signing key as Spotter 2.12.13, so it can update that build in place. If your installed app was signed with a different key, Android may ask you to uninstall it first; uninstalling removes local app data.
