@@ -1,6 +1,6 @@
 {
-  "version": "2.12.6",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.6-arm64.apk",
-  "bytes": 18295421,
-  "notes": "GitHub-based app updates with an animated progress screen."
+  "version": "2.12.7",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.7-arm64.apk",
+  "bytes": 18305601,
+  "notes": "Improved sign-in, registration and email verification flow."
 }
