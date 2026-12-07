@@ -1,6 +1,7 @@
 {
-  "version": "2.12.14",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.14-arm64.apk",
-  "bytes": 18896959,
-  "notes": "Integrated the supplied animated green Spotter logo and centered the React auth design in the native Spotter login/register screens. Supabase sign-in, signup OTP, and password-recovery OTP flows are preserved. Same package and signing key; update in-app or install over 2.12.13."
+  "version": "2.12.15",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.15-arm64.apk",
+  "bytes": 18899083,
+  "sha256": "35ff4457db6c841d6574a6fb739f51d037a77a98a48acb9af7a44bf87c50590f",
+  "notes": "Spotify short-share links now resolve and playlist import errors are shown clearly. Password-reset requests return to Spotter, the Home account panel is on the upper left, the in-app logo animates on a transparent background, and sign-in has a short branded transition."
 }
