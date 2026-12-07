@@ -1,7 +1,7 @@
 {
-  "version": "2.12.17",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.17-arm64.apk",
-  "size": 18899555,
-  "sha256": "68761b79e6bab880ab413db1651cf98e2bcaf3432d7de1e7dc74c48b825982ff",
-  "notes": "Profile initials, smoother account panel animation, and artist portraits at the end of Home."
+  "version": "2.12.18",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.18-arm64.apk",
+  "size": 18899663,
+  "sha256": "968bd71d2dca455ebeee6ebdb48cddde7396e2e7fb08c7dbb43c3d1f3fa9e42a",
+  "notes": "Playlist recommendations now fall back to Spotify artist search; app name is visible in tab headers; email rate-limit errors show clear guidance."
 }
