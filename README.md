@@ -1,15 +1,15 @@
-# Spotter 2.12.7 — Android APK
+# Spotter 2.12.8 — Android APK
 
-Download: [Spotter 2.12.7 APK](Spotter-2.12.7-arm64.apk)
+Download: [Spotter 2.12.8 APK](Spotter-2.12.8-arm64.apk)
 
 - Architecture: ARM64 (arm64-v8a)
 - Minimum Android version: Android 8.0 (API 26)
-- Version code: 84
-- APK size: 18 MB
+- Version code: 85
+- APK size: 18.9 MB
 
 ## Install and update
 
-Install this APK once manually. Spotter 2.12.5 did not have the GitHub feed configured. After installing 2.12.7, open **Settings → App updates → Check for updates**. Android will show its normal install confirmation for each update.
+Install this APK once manually. Spotter 2.12.5 did not have the GitHub feed configured. After installing 2.12.8, open **Settings → App updates → Check for updates**. Android will show its normal install confirmation for each update.
 
 The in-app checker reads `update.json`. For each new release:
 
