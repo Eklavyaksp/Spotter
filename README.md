@@ -1,5 +1,7 @@
 Spotter 2.12.2 — Android APK
 
+Download: [Spotter 2.12.2 APK](Spotters-2.12.2-arm64.apk)
+
 File: Spotters-2.12.2-arm64.apk
 Architecture: ARM64 (arm64-v8a)
 Minimum Android version: Android 8.0 (API 26)
