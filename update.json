@@ -1,7 +1,7 @@
 {
-  "version": "2.12.15",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.15-arm64.apk",
-  "bytes": 18899083,
-  "sha256": "35ff4457db6c841d6574a6fb739f51d037a77a98a48acb9af7a44bf87c50590f",
-  "notes": "Spotify short-share links now resolve and playlist import errors are shown clearly. Password-reset requests return to Spotter, the Home account panel is on the upper left, the in-app logo animates on a transparent background, and sign-in has a short branded transition."
+  "version": "2.12.16",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.16-arm64.apk",
+  "bytes": 18899867,
+  "sha256": "9d741ce21640b4ec99aabebe2f6ece6f96d4070618f315790c8b530583f2fb4c",
+  "notes": "Signup confirmation links now return to Spotter and complete signup. Listening Stats and Settings respect system safe areas; the Settings account tile is now static and labeled Spotter account."
 }
