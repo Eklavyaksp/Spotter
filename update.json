@@ -1,7 +1,7 @@
 {
-  "version": "2.12.16",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.16-arm64.apk",
-  "bytes": 18899867,
-  "sha256": "9d741ce21640b4ec99aabebe2f6ece6f96d4070618f315790c8b530583f2fb4c",
-  "notes": "Signup confirmation links now return to Spotter and complete signup. Listening Stats and Settings respect system safe areas; the Settings account tile is now static and labeled Spotter account."
+  "version": "2.12.17",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.17-arm64.apk",
+  "size": 18899555,
+  "sha256": "68761b79e6bab880ab413db1651cf98e2bcaf3432d7de1e7dc74c48b825982ff",
+  "notes": "Profile initials, smoother account panel animation, and artist portraits at the end of Home."
 }
