@@ -1,7 +1,7 @@
 {
-  "version": "2.12.18",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.18-arm64.apk",
-  "size": 18899663,
-  "sha256": "968bd71d2dca455ebeee6ebdb48cddde7396e2e7fb08c7dbb43c3d1f3fa9e42a",
-  "notes": "Playlist recommendations now fall back to Spotify artist search; app name is visible in tab headers; email rate-limit errors show clear guidance."
+  "version": "2.12.19",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.19-arm64.apk",
+  "size": 18903355,
+  "sha256": "d242042663403de34550d3fd4e3a7a104424ff3ec0dd5ae8ce487d6e104cf84c",
+  "notes": "Adds a Most played shelf in Library and spring selection motion for home feed filters."
 }
