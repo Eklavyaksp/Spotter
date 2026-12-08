@@ -149,6 +149,8 @@ android {
          */
         create("dev") {
             initWith(getByName("release"))
+            applicationIdSuffix = ".guest"
+            versionNameSuffix = "-guest"
             isMinifyEnabled = false
             isShrinkResources = false
             // This build type is release-shaped, so BuildConfig.DEBUG is false

@@ -93,19 +93,6 @@ class MainActivity : ComponentActivity() {
             intent?.let(::takeLink)
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                dev.lelonio.square.playback.websdk.WebSdkRecovery.setupRequests.collect { request ->
-                    if (request > 0) {
-                        dev.lelonio.square.playback.websdk.WebSdkRecovery.consume(request)
-                        startActivity(android.content.Intent(this@MainActivity,
-                            dev.lelonio.square.playback.websdk.WebSdkActivity::class.java)
-                            .putExtra("recovery", true))
-                    }
-                }
-            }
-        }
-
         setContent {
             dev.lelonio.square.ui.theme.ChosenTheme {
                 SquareApp(

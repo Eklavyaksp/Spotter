@@ -139,7 +139,6 @@ private enum class Feed(@StringRes val label: Int, val chip: dev.lelonio.square.
 fun HomeScreen(
     state: MainViewModel.UiState,
     contentPadding: PaddingValues,
-    onLogIn: () -> Unit,
     onRetry: () -> Unit,
     /** Off the network by choice, from the wait; see ConnectingState. */
     onGoOffline: () -> Unit = {},
@@ -176,9 +175,6 @@ fun HomeScreen(
     onPickYouTubeChip: (dev.lelonio.square.backend.HomeChip?) -> Unit = {},
     /** Called from the bottom of the page: the next shelves, if there are any. */
     onLoadMoreYouTube: () -> Unit = {},
-    /** Whether a Google account is signed in; the page suggests one otherwise. */
-    youtubeSignedIn: Boolean = true,
-    onYouTubeSignIn: () -> Unit = {},
     /** Signed out of Spotify: play from the other source instead. */
     onUseYouTube: () -> Unit = {},
 
@@ -211,8 +207,7 @@ fun HomeScreen(
             // Nobody's name while signed out: the library's answer outlived a
             // sign-out, and the header went on naming an account the app was
             // no longer in.
-            accountName = (state as? MainViewModel.UiState.Ready)?.displayName.orEmpty()
-                .takeIf { youtubeSignedIn }.orEmpty(),
+            accountName = (state as? MainViewModel.UiState.Ready)?.displayName.orEmpty(),
             backdrop = backdrop,
             onPlayRecent = onPlayRecent,
             onPlayTrending = onPlayTrending,
@@ -221,8 +216,6 @@ fun HomeScreen(
 
             onPickChip = onPickYouTubeChip,
             onLoadMore = onLoadMoreYouTube,
-            signedIn = youtubeSignedIn,
-            onSignIn = onYouTubeSignIn,
         )
         return
     }
@@ -238,7 +231,7 @@ fun HomeScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 40.dp),
             )
-            GlassAction(stringResource(R.string.log_in_with_spotify), backdrop, onLogIn)
+            Text("Browse music without an account", color = InkDim)
             dev.lelonio.square.ui.components.SignedOutOptions(onOpenSettings)
         }
 
@@ -1506,8 +1499,6 @@ private fun YouTubeHome(
 
     onPickChip: (dev.lelonio.square.backend.HomeChip?) -> Unit,
     onLoadMore: () -> Unit,
-    signedIn: Boolean,
-    onSignIn: () -> Unit,
 ) {
     val empty = home.rows.isEmpty() && recent.isEmpty()
     if (empty) {

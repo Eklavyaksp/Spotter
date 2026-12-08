@@ -827,8 +827,6 @@ fun SquareApp(
 
     // Asked for again from the settings, after it has already been finished.
 
-    /** The Google sign-in web view, opened from the settings. */
-    var showYouTubeLogin by remember { mutableStateOf(false) }
 
     // The open track menu, if any. Held here because the menu is drawn above
     // everything the app puts over its screens.
@@ -974,18 +972,6 @@ fun SquareApp(
     val backend by preferences.backend.collectAsStateWithLifecycle()
     val youtubeHome by viewModel.youtubeHome.collectAsStateWithLifecycle()
     val sourceRadio by viewModel.sourceRadio.collectAsStateWithLifecycle()
-    // Whether YouTube Music knows whose it is, for the pages that suggest
-    // signing in when it does not.
-    val youtubeAccountName by remember(context) {
-        (context.applicationContext as dev.lelonio.square.SquareApplication).youtubeAccount.accountName
-    }.collectAsStateWithLifecycle()
-    // A YouTube Music sign-in Google stopped accepting. Pages carry on
-    // anonymously, so without this the only sign was a home page that was no
-    // longer the account's.
-    val youtubeExpired by remember(context) {
-        (context.applicationContext as dev.lelonio.square.SquareApplication).youtubeAccount.expired
-    }.collectAsStateWithLifecycle()
-    var youtubeExpiryDismissed by remember { mutableStateOf(false) }
     // What is kept on the phone. Read here rather than inside the pages that
     // draw it, because the same answer is wanted by the playlist button, the
     // track rows and the track menu, and one collection is one recomposition.
@@ -1780,7 +1766,6 @@ fun SquareApp(
                             HomeScreen(
                                 state = state,
                                 contentPadding = listPadding,
-                                onLogIn = viewModel::logIn,
                                 onRetry = { viewModel.retryFailed() },
                                 onGoOffline = viewModel::goOffline,
                                 onLogOut = viewModel::logOut,
@@ -1857,8 +1842,6 @@ fun SquareApp(
                                 },
                                 onPickYouTubeChip = viewModel::selectYouTubeChip,
                                 onLoadMoreYouTube = viewModel::loadMoreYouTubeHome,
-                                youtubeSignedIn = youtubeAccountName != null,
-                                onYouTubeSignIn = { showYouTubeLogin = true },
                                 onUseYouTube = {
                                     preferences.setBackend(dev.lelonio.square.backend.BackendId.YOUTUBE_MUSIC)
                                 },
@@ -2068,7 +2051,6 @@ fun SquareApp(
                             LibraryScreen(
                                 state = state,
                                 contentPadding = listPadding,
-                                onLogIn = viewModel::logIn,
                                 onRetry = { viewModel.retryFailed() },
                                 onGoOffline = viewModel::goOffline,
                                 onLogOut = viewModel::logOut,
@@ -2093,9 +2075,6 @@ fun SquareApp(
                                 albums = savedAlbums,
                                 podcasts = savedShows,
                                 onRetryOnline = viewModel::retryOnline,
-                                signInHint = backend == dev.lelonio.square.backend.BackendId.YOUTUBE_MUSIC &&
-                                    youtubeAccountName == null,
-                                onSignIn = { showYouTubeLogin = true },
                                 onUseYouTube = {
                                     preferences.setBackend(dev.lelonio.square.backend.BackendId.YOUTUBE_MUSIC)
                                 },
@@ -2125,13 +2104,11 @@ fun SquareApp(
                                 onConnectWebApi = viewModel::connectWebApi,
                                 onDisconnectWebApi = viewModel::disconnectWebApi,
                                 onLogOut = viewModel::logOut,
-                                onLogOut = viewModel::logOut,
                                 onShowTutorial = {},
                                 language = language,
                                 onLanguage = setLanguage,
                                 onBack = { navController.popBackStack() },
                                 listeningEvents = listeningEvents,
-                                onYouTubeSignIn = { showYouTubeLogin = true },
                                 onYouTubeChannelChange = {
                                     // A different channel is a different
                                     // library and a different home: both were
@@ -2358,18 +2335,6 @@ fun SquareApp(
                     backdrop = pageBackdrop,
                     onReconnect = viewModel::connectWebApi,
                     onDismiss = viewModel::dismissWebApiExpiry,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = statusBar + 8.dp),
-                )
-                SessionExpiredNotice(
-                    visible = youtubeExpired && !youtubeExpiryDismissed && !showYouTubeLogin &&
-                        !(webApi.expired && !webApi.connecting),
-                    backdrop = pageBackdrop,
-                    onReconnect = { showYouTubeLogin = true },
-                    onDismiss = { youtubeExpiryDismissed = true },
-                    title = R.string.youtube_expired_title,
-                    body = R.string.youtube_expired_body,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = statusBar + 8.dp),
@@ -4116,39 +4081,6 @@ fun SquareApp(
                         }
                     }
                 }
-
-                // Above everything, bars and player included: until it is done
-                // there is nothing underneath worth reaching, and on a fresh
-                // install most of what is underneath does not work yet.
-                //
-                // Above the tutorial too, and asked first: everything the
-                // tutorial explains is Spotify's setup, so the source has to be
-                // settled before any of it is worth walking through.
-                // Over everything, like the tutorial: it is Google's own sign-in
-                // page and half-covering it would be the wrong thing to do with
-                // a page someone is typing a password into.
-                if (showYouTubeLogin) {
-                    val account = remember(context) {
-                        (context.applicationContext as dev.lelonio.square.SquareApplication)
-                            .youtubeAccount
-                    }
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(androidx.compose.ui.graphics.Color(0xFF101012)),
-                    ) {
-                        dev.lelonio.square.backend.youtube.YouTubeLoginScreen(
-                            account = account,
-                            onDone = {
-                                showYouTubeLogin = false
-                                // The library is the whole point of signing in,
-                                // and it was read as the signed-out account.
-                                viewModel.refresh()
-                            },
-                        )
-                    }
-                }
-
 
             }
         }

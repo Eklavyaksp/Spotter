@@ -32,6 +32,7 @@ class SquareApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        clearProviderCredentialsOnce()
         // First, so a crash anywhere below is written down; see Report.
         dev.lelonio.square.diagnostics.Report.install(this)
         // Dev builds only: the glass's switches from adb, e.g.
@@ -151,6 +152,21 @@ class SquareApplication : Application(), ImageLoaderFactory {
         reportProfileStatus(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()),
         )
+    }
+
+    /** Remove old provider sessions on the first guest-only launch; library data stays intact. */
+    private fun clearProviderCredentialsOnce() {
+        val marker = getSharedPreferences("spotter_guest_migration", MODE_PRIVATE)
+        if (marker.getBoolean("provider_credentials_cleared_v1", false)) return
+
+        runCatching { tokenStore.clear() }
+        runCatching { dev.lelonio.square.auth.EngineCredentials.clear(this) }
+        runCatching { webApi.disconnect() }
+        runCatching { spotifySdkAccount.disconnect() }
+        runCatching { youtubeAccount.signOut() }
+        getSharedPreferences("square_sdk_account", MODE_PRIVATE).edit().clear().commit()
+        getSharedPreferences("square_sdk_tokens", MODE_PRIVATE).edit().clear().commit()
+        marker.edit().putBoolean("provider_credentials_cleared_v1", true).commit()
     }
 
     val tokenStore: TokenStore by lazy { TokenStore(this) }

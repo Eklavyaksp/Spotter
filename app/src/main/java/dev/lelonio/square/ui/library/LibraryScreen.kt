@@ -136,7 +136,6 @@ private enum class Filter(@StringRes val label: Int, @StringRes val count: Int) 
 fun LibraryScreen(
     state: MainViewModel.UiState,
     contentPadding: PaddingValues,
-    onLogIn: () -> Unit,
     onRetry: () -> Unit,
     /** Off the network by choice, from the wait; see ConnectingState. */
     onGoOffline: () -> Unit = {},
@@ -161,12 +160,6 @@ fun LibraryScreen(
     podcasts: List<CatalogPlaylist> = emptyList(),
     /** Tries the servers again from the offline banner; null hides the button. */
     onRetryOnline: (suspend () -> Boolean)? = null,
-    /**
-     * Suggest signing in to the source's account: the library is the page an
-     * account fills, so it is the first place its absence shows.
-     */
-    signInHint: Boolean = false,
-    onSignIn: () -> Unit = {},
     /** Signed out of Spotify: the other source, and the settings; see SignedOutOptions. */
     onUseYouTube: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -229,7 +222,7 @@ fun LibraryScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 40.dp),
             )
-            GlassAction(stringResource(R.string.log_in_with_spotify), backdrop, onLogIn)
+            Text("Browse music without an account", color = InkDim)
             dev.lelonio.square.ui.components.SignedOutOptions(onOpenSettings)
         }
 
