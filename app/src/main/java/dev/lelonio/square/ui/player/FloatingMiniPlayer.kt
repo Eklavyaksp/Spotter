@@ -48,7 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -72,6 +75,7 @@ import dev.lelonio.square.R
 import dev.lelonio.square.ui.glass.InteractiveHighlight
 import dev.lelonio.square.ui.glass.ScrollingWaveformSeekBar
 import dev.lelonio.square.ui.components.Artwork
+import dev.lelonio.square.ui.theme.rememberArtworkPalette
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -91,7 +95,7 @@ fun FloatingMiniPlayer(
     state: PlaybackState,
     positionMs: State<Long>,
     modifier: Modifier = Modifier,
-    contentColor: androidx.compose.ui.graphics.Color = MiniPlayerInk,
+    contentColor: Color = Color.White,
     /**
      * Where the music is coming out, when it is not this phone.
      *
@@ -116,6 +120,16 @@ fun FloatingMiniPlayer(
     val fold = (collapseProgress ?: if (inline) 1f else 0f).coerceIn(0f, 1f)
     val artSize = androidx.compose.ui.unit.lerp(ArtSize, 36.dp, fold)
     val controlSize = androidx.compose.ui.unit.lerp(ControlSize, 36.dp, fold)
+    val artworkPalette by rememberArtworkPalette(state.artworkUrl)
+    val sampledColor = artworkPalette.firstOrNull() ?: Color(0xFF242428)
+    // Blend the cover colour down before it reaches the text: the art still
+    // gives the dock its tint, while the lower edge stays dark and readable.
+    val dockTop = lerp(sampledColor, Color(0xFF121212), 0.72f)
+    val dockBrush = remember(dockTop) {
+        Brush.verticalGradient(
+            colors = listOf(dockTop.copy(alpha = 0.92f), Color(0xFF121212)),
+        )
+    }
     val scope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
 
@@ -147,6 +161,7 @@ fun FloatingMiniPlayer(
                 scaleY = pressScale
             }
             .then(modifier)
+            .background(dockBrush, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
             .then(glow.modifier)
             .clipToBounds()
             .then(glow.gestureModifier)
