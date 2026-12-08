@@ -289,7 +289,11 @@ private fun HeroPager(
 @Composable
 private fun HeroCard(item: SearchItem, width: Dp, fromFollowed: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.width(width)) {
+    Column(
+        Modifier
+            .width(width)
+            .pressable(onClick, pressedScale = 0.98f),
+    ) {
         Text(
             stringResource(if (fromFollowed) R.string.new_release_followed_tag else R.string.new_release_tag).uppercase(),
             style = MaterialTheme.typography.labelSmall,
@@ -324,8 +328,7 @@ private fun HeroCard(item: SearchItem, width: Dp, fromFollowed: Boolean, onClick
                 // Wide rather than square, which is the shape an editorial card
                 // is drawn in and the shape that leaves room for the next one.
                 .aspectRatio(16f / 10f)
-                .clip(shape)
-                .pressable(onClick, shape = shape, pressedScale = 0.98f),
+                .clip(shape),
             corner = 0.dp,
         )
     }
@@ -470,7 +473,7 @@ private fun SongRow(track: CatalogTrack, onMenu: () -> Unit, onClick: () -> Unit
         // rather than to playing it.
         Box(
             Modifier
-                .size(38.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .pressable(onMenu, shape = CircleShape, pressedScale = 0.9f),
             contentAlignment = Alignment.Center,

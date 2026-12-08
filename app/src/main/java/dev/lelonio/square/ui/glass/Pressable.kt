@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.graphicsLayer
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 
 /**
  * A tap that the element answers itself, instead of a ripple over it.
@@ -44,6 +45,7 @@ fun Modifier.pressable(
     enabled: Boolean = true,
 ): Modifier {
     val interaction = remember { MutableInteractionSource() }
+    val resolvedPressedScale = if (remember { spotterMotionEnabled() }) pressedScale else 1f
 
     // Read as a stream of presses and releases rather than as a "held" flag.
     //
@@ -58,11 +60,11 @@ fun Modifier.pressable(
     // undone: the release waits its turn while the element goes down, and
     // whatever the finger did, what is seen is a full press and a release.
     val scale = remember { Animatable(1f) }
-    LaunchedEffect(interaction, enabled, pressedScale) {
+    LaunchedEffect(interaction, enabled, resolvedPressedScale) {
         interaction.interactions.collect { event ->
             when (event) {
                 is PressInteraction.Press -> if (enabled) {
-                    scale.animateTo(pressedScale, tween(90, easing = FastOutSlowInEasing))
+                    scale.animateTo(resolvedPressedScale, tween(90, easing = FastOutSlowInEasing))
                 }
 
                 is PressInteraction.Release, is PressInteraction.Cancel -> {
@@ -84,7 +86,7 @@ fun Modifier.pressable(
 
     // Tied to the dip instead of animated on its own, so the two cannot come
     // apart on a fast tap.
-    val travel = (1f - pressedScale).coerceAtLeast(0.0001f)
+    val travel = (1f - resolvedPressedScale).coerceAtLeast(0.0001f)
     val tint = ((1f - scale.value) / travel).coerceIn(0f, 1f) * 0.10f
 
     return this
