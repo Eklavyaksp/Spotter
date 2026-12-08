@@ -9,6 +9,12 @@
   built in Liquid Glass.
 </p>
 
+> **Spotter build:** This repository also contains the Spotter Android source,
+> Gradle wrapper, release APKs, and Codespaces setup on the
+> [`codespace/android-source` branch](https://github.com/Eklavyaksp/Spotter/tree/codespace/android-source).
+> See [`docs/SPOTTER-BUILD-DISTRIBUTION.md`](docs/SPOTTER-BUILD-DISTRIBUTION.md)
+> for the APK and source download links.
+
 <p align="center">
   <a href="https://github.com/Lelonio/Square/releases/latest"><img src="https://img.shields.io/github/v/release/Lelonio/Square?label=release" alt="Latest release"></a>
   <a href="https://github.com/Lelonio/Square/releases"><img src="https://img.shields.io/github/downloads/Lelonio/Square/total" alt="Downloads"></a>
