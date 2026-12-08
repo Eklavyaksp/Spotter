@@ -179,6 +179,7 @@ import androidx.compose.animation.togetherWith
 import dev.lelonio.square.ui.theme.SquareTheme
 import dev.lelonio.square.ui.theme.rememberArtworkColor
 import dev.lelonio.square.ui.theme.rememberArtworkFootColor
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -393,12 +394,12 @@ private const val TAB_EXIT_MS = 100
 
 private fun tabEnter(step: Int): androidx.compose.animation.EnterTransition =
     androidx.compose.animation.slideInHorizontally(
-        tween(260, easing = androidx.compose.animation.core.EaseOutCubic),
+        tween(spotterMotionDuration(260), easing = androidx.compose.animation.core.EaseOutCubic),
     ) { it * step / 16 } +
-        androidx.compose.animation.fadeIn(tween(180, delayMillis = TAB_EXIT_MS / 2))
+        androidx.compose.animation.fadeIn(tween(spotterMotionDuration(180), delayMillis = if (android.animation.ValueAnimator.areAnimatorsEnabled()) TAB_EXIT_MS / 2 else 0))
 
 private fun tabExit(): androidx.compose.animation.ExitTransition =
-    androidx.compose.animation.fadeOut(tween(TAB_EXIT_MS))
+    androidx.compose.animation.fadeOut(tween(spotterMotionDuration(TAB_EXIT_MS)))
 
 /** How many stations the radio tab offers. Enough to scroll, few enough to read. */
 private const val RADIO_SEEDS = 36
@@ -1614,7 +1615,7 @@ fun SquareApp(
                 val chromeHidden = route == Routes.SETTINGS
                 val chrome by animateFloatAsState(
                     if (chromeHidden) 0f else 1f,
-                    tween(220),
+                    tween(spotterMotionDuration(220)),
                     label = "chrome",
                 )
 
@@ -1751,25 +1752,25 @@ fun SquareApp(
                             if (step != null) {
                                 tabEnter(step)
                             } else if (targetState.destination.route in TAB_ROUTES) {
-                                fadeIn(tween(180))
+                                fadeIn(tween(spotterMotionDuration(180)))
                             } else {
-                                slideInHorizontally(tween(280)) { it / 5 } + fadeIn(tween(220))
+                                slideInHorizontally(tween(spotterMotionDuration(280))) { it / 5 } + fadeIn(tween(spotterMotionDuration(220)))
                             }
                         },
                         exitTransition = {
                             val step = tabStep(initialState.destination.route, targetState.destination.route)
-                            if (step != null) tabExit() else fadeOut(tween(180))
+                            if (step != null) tabExit() else fadeOut(tween(spotterMotionDuration(180)))
                         },
                         popEnterTransition = {
                             val step = tabStep(initialState.destination.route, targetState.destination.route)
-                            if (step != null) tabEnter(step) else fadeIn(tween(200))
+                            if (step != null) tabEnter(step) else fadeIn(tween(spotterMotionDuration(200)))
                         },
                         popExitTransition = {
                             val step = tabStep(initialState.destination.route, targetState.destination.route)
                             if (step != null) {
                                 tabExit()
                             } else {
-                                slideOutHorizontally(tween(260)) { it / 5 } + fadeOut(tween(200))
+                                slideOutHorizontally(tween(spotterMotionDuration(260))) { it / 5 } + fadeOut(tween(spotterMotionDuration(200)))
                             }
                         },
                     ) {

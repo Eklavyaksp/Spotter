@@ -14,14 +14,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +32,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -49,6 +52,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,6 +67,7 @@ import androidx.compose.material3.MaterialTheme
 import dev.lelonio.square.data.ListeningEvent
 import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.InkDim
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 
 @Composable
 fun SpotterSidePanel(
@@ -77,9 +84,10 @@ fun SpotterSidePanel(
 ) {
     var showingStats by rememberSaveable { mutableStateOf(false) }
     var panelEntered by remember { mutableStateOf(false) }
+    val systemMotionEnabled = remember { android.animation.ValueAnimator.areAnimatorsEnabled() }
     val panelProgress by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (panelEntered) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.82f, stiffness = 360f),
+        animationSpec = if (systemMotionEnabled) spring(dampingRatio = 0.82f, stiffness = 360f) else snap(),
         label = "accountPanelEnter",
     )
     LaunchedEffect(Unit) { panelEntered = true }
@@ -100,16 +108,15 @@ fun SpotterSidePanel(
                         scaleX = 0.985f + panelProgress * 0.015f
                     }
                     .background(MaterialTheme.colorScheme.background)
-                    .clickable { }
-                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 18.dp),
             ) {
                 AnimatedContent(
                     modifier = Modifier.weight(1f),
                     targetState = showingStats,
                     transitionSpec = {
-                        (fadeIn(tween(180)) + slideInHorizontally(tween(220)) { if (targetState) it / 4 else -it / 4 }) togetherWith
-                            (fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { if (targetState) -it / 5 else it / 5 })
+                        (fadeIn(tween(spotterMotionDuration(180))) + slideInHorizontally(tween(spotterMotionDuration(220))) { if (targetState) it / 4 else -it / 4 }) togetherWith
+                            (fadeOut(tween(spotterMotionDuration(140))) + slideOutHorizontally(tween(spotterMotionDuration(180))) { if (targetState) -it / 5 else it / 5 })
                     },
                     label = "sidePanelPage",
                 ) { statsVisible ->
@@ -181,7 +188,13 @@ fun SpotterSidePanel(
                 }
                 }
             }
-            Spacer(Modifier.weight(1f).fillMaxHeight().clickable(onClick = onDismiss))
+            Spacer(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(onClick = onDismiss)
+                    .semantics { contentDescription = "Dismiss account menu" },
+            )
         }
     }
 }
@@ -221,13 +234,17 @@ fun ListeningStatsContent(events: List<ListeningEvent>, modifier: Modifier = Mod
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             months.forEach { month ->
                 val selected = month == selectedMonth
                 Surface(
-                    modifier = Modifier.clickable { selectedMonthKey = month.toString() },
+                    modifier = Modifier.selectable(
+                        selected = selected,
+                        role = Role.RadioButton,
+                        onClick = { selectedMonthKey = month.toString() },
+                    ),
                     shape = RoundedCornerShape(24.dp),
                     color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                 ) {
@@ -243,8 +260,8 @@ fun ListeningStatsContent(events: List<ListeningEvent>, modifier: Modifier = Mod
         AnimatedContent(
             targetState = selectedMonth,
             transitionSpec = {
-                (fadeIn(tween(180)) + slideInHorizontally(tween(220)) { it / 8 }) togetherWith
-                    (fadeOut(tween(120)) + slideOutHorizontally(tween(180)) { -it / 12 })
+                (fadeIn(tween(spotterMotionDuration(180))) + slideInHorizontally(tween(spotterMotionDuration(220))) { it / 8 }) togetherWith
+                    (fadeOut(tween(spotterMotionDuration(120))) + slideOutHorizontally(tween(spotterMotionDuration(180))) { -it / 12 })
             },
             label = "listeningMonth",
         ) { month ->

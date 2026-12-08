@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.sp
 import dev.lelonio.square.R
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.liquidGlass
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 
 /** Upstream's GlassActionSheetStyle. */
 enum class GlassActionSheetStyle { Default, Destructive, Cancel }
@@ -153,8 +154,8 @@ fun GlassActionSheet(
     Box(Modifier.fillMaxSize()) {
     AnimatedVisibility(
         visibleState = open,
-        enter = fadeIn(tween(POPUP_MS, easing = LinearToEaseOut)),
-        exit = fadeOut(tween(POPUP_MS, easing = EaseInToLinear)),
+        enter = fadeIn(tween(spotterMotionDuration(POPUP_MS), easing = LinearToEaseOut)),
+        exit = fadeOut(tween(spotterMotionDuration(POPUP_MS), easing = EaseInToLinear)),
         modifier = Modifier.matchParentSize(),
     ) {
         Box(
@@ -167,8 +168,8 @@ fun GlassActionSheet(
 
     AnimatedVisibility(
         visibleState = open,
-        enter = slideInVertically(tween(POPUP_MS, easing = LinearToEaseOut)) { it },
-        exit = slideOutVertically(tween(POPUP_MS, easing = EaseInToLinear)) { it },
+        enter = slideInVertically(tween(spotterMotionDuration(POPUP_MS), easing = LinearToEaseOut)) { it },
+        exit = slideOutVertically(tween(spotterMotionDuration(POPUP_MS), easing = EaseInToLinear)) { it },
         modifier = Modifier.align(Alignment.BottomCenter),
     ) {
         androidx.activity.compose.BackHandler(enabled = visible, onBack = onDismiss)

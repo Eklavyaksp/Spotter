@@ -95,14 +95,14 @@ fun SquareTheme(
     val themeTarget = ThemeTarget(useDarkTheme)
     val themeTransition = updateTransition(targetState = themeTarget, label = "appearanceTheme")
     val animatedAccent by themeTransition.animateColor(
-        transitionSpec = { tween(durationMillis = 520, easing = FastOutSlowInEasing) },
+        transitionSpec = { tween(durationMillis = spotterMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceAccent",
     ) { target ->
         val base = Color(0xFF10A37F)
         if (target.dark) base.liftFor(DarkBase) else base.deepenFor(LightBase)
     }
     val pageBackground by themeTransition.animateColor(
-        transitionSpec = { tween(durationMillis = 520, easing = FastOutSlowInEasing) },
+        transitionSpec = { tween(durationMillis = spotterMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceBackground",
     ) { target ->
         if (target.dark) Color(0xFF080B09) else Color(0xFFF6F8F7)

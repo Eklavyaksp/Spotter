@@ -40,6 +40,7 @@ import dev.lelonio.square.R
 import dev.lelonio.square.ui.components.Artwork
 import dev.lelonio.square.ui.glass.LiquidButton
 import dev.lelonio.square.ui.theme.softShadow
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.Regular
@@ -93,8 +94,8 @@ fun Modifier.sharedPill(
             // The contents differ at the two ends — the bar has transport
             // buttons, the capsule has the queue and like actions — so they
             // cross-fade inside bounds that are morphing.
-            enter = fadeIn(tween(EXPAND_MS)),
-            exit = fadeOut(tween(EXPAND_MS / 2)),
+            enter = fadeIn(tween(spotterMotionDuration(EXPAND_MS))),
+            exit = fadeOut(tween(spotterMotionDuration(EXPAND_MS / 2))),
             // Scaled rather than remeasured: the two panes hold different
             // controls, and re-laying them out mid-flight makes the contents
             // jump around inside bounds that are already moving.
@@ -183,8 +184,8 @@ fun MiniPlayer(
                 AnimatedContent(
                     targetState = state.title to state.artist,
                     transitionSpec = {
-                        (slideInVertically { it / 2 } + fadeIn(tween(200)))
-                            .togetherWith(slideOutVertically { -it / 2 } + fadeOut(tween(160)))
+                        (slideInVertically(tween(spotterMotionDuration(200))) { it / 2 } + fadeIn(tween(spotterMotionDuration(200))))
+                            .togetherWith(slideOutVertically(tween(spotterMotionDuration(160))) { -it / 2 } + fadeOut(tween(spotterMotionDuration(160))))
                     },
                     label = "nowPlaying",
                     modifier = Modifier
@@ -255,7 +256,7 @@ fun MiniPlayer(
                         }
                         Crossfade(
                             state.wantsPlay,
-                            animationSpec = tween(180),
+                            animationSpec = tween(spotterMotionDuration(180)),
                             label = "playPause",
                         ) { playing ->
                             Icon(

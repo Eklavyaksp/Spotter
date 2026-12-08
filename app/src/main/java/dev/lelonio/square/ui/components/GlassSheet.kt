@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.liquidGlass
 import dev.lelonio.square.ui.glass.shapes.ContinuousRoundedRectangle
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 import kotlinx.coroutines.launch
 
 private const val SHEET_MS = 350
@@ -108,8 +109,8 @@ fun GlassSheet(
         Box(Modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visibleState = open,
-                enter = fadeIn(tween(SHEET_MS, easing = EaseOutCubic)),
-                exit = fadeOut(tween(SHEET_MS, easing = EaseInCubic)),
+                enter = fadeIn(tween(spotterMotionDuration(SHEET_MS), easing = EaseOutCubic)),
+                exit = fadeOut(tween(spotterMotionDuration(SHEET_MS), easing = EaseInCubic)),
                 modifier = Modifier.matchParentSize(),
             ) {
                 Box(
@@ -121,8 +122,8 @@ fun GlassSheet(
             }
             AnimatedVisibility(
                 visibleState = open,
-                enter = slideInVertically(tween(SHEET_MS, easing = EaseOutCubic)) { it },
-                exit = slideOutVertically(tween(SHEET_MS, easing = EaseInCubic)) { it },
+                enter = slideInVertically(tween(spotterMotionDuration(SHEET_MS), easing = EaseOutCubic)) { it },
+                exit = slideOutVertically(tween(spotterMotionDuration(SHEET_MS), easing = EaseInCubic)) { it },
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 androidx.activity.compose.BackHandler(enabled = visible, onBack = onClose)
@@ -135,7 +136,7 @@ fun GlassSheet(
                 // LiquidStretch's interactionScale, while a finger is down.
                 val scale by animateFloatAsState(
                     if (pressed) 1.01f else 1f,
-                    tween(100, easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)),
+                    tween(spotterMotionDuration(100), easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)),
                     label = "sheetPress",
                 )
                 val shape = ContinuousRoundedRectangle(32.dp)
@@ -173,7 +174,7 @@ fun GlassSheet(
                                             onClose()
                                             // Left where it is: the exit slides it the rest of the way.
                                         } else {
-                                            drag.animateTo(0f, tween(250, easing = EaseOutCubic))
+                                            drag.animateTo(0f, tween(spotterMotionDuration(250), easing = EaseOutCubic))
                                         }
                                     },
                                 )
