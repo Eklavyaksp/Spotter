@@ -37,8 +37,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,11 +71,10 @@ import dev.lelonio.square.ui.theme.spotterMotionDuration
 @Composable
 fun SpotterSidePanel(
     name: String,
-    email: String,
+    subtitle: String,
     avatarUrl: String?,
     events: List<ListeningEvent>,
     onDismiss: () -> Unit,
-    onAddAccount: () -> Unit,
     onOpenRecents: () -> Unit,
     onOpenUpdates: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -157,11 +154,10 @@ fun SpotterSidePanel(
                                 )
                                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                                     Text(name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(email, color = InkDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(subtitle, color = InkDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Icon(PhosphorIcons.Regular.CaretRight, contentDescription = null, tint = InkDim)
                             }
-                    SidePanelAction("Account settings", PhosphorIcons.Regular.UserCircle, onAddAccount)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -172,19 +168,6 @@ fun SpotterSidePanel(
                     SidePanelAction("Your updates", PhosphorIcons.Regular.Package, onOpenUpdates)
                     SidePanelAction("Settings and privacy", PhosphorIcons.Regular.GearSix, onOpenSettings)
                     Spacer(Modifier.weight(1f))
-                    if (email.isNotBlank()) {
-                        Button(
-                            onClick = onSignOut,
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .widthIn(min = 140.dp, max = 220.dp)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF151515)),
-                        ) {
-                            Text("Log out", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
                     }
                 }
                 }

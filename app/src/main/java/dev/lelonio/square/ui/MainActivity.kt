@@ -13,8 +13,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -24,8 +22,6 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import dev.lelonio.square.data.CatalogTrack
 import dev.lelonio.square.playback.PlaybackService
-import dev.lelonio.square.ui.components.SpotterStartupScreen
-import dev.lelonio.square.ui.components.SpotterSignInSuccessScreen
 
 /**
  * Owns the connection to the playback service; everything visual lives in
@@ -70,14 +66,6 @@ class MainActivity : ComponentActivity() {
      */
     private var link by mutableStateOf<LinkRequest?>(null)
 
-    /** Supabase recovery links are routed back through the native app scheme. */
-    private var recoveryTokenHash by mutableStateOf<String?>(null)
-    private var recoveryAccessToken by mutableStateOf<String?>(null)
-    private var recoveryRefreshToken by mutableStateOf<String?>(null)
-    private var signupTokenHash by mutableStateOf<String?>(null)
-    private var signupAccessToken by mutableStateOf<String?>(null)
-    private var signupRefreshToken by mutableStateOf<String?>(null)
-
     /** The screen's fastest mode while the app is on screen; see the class. */
     private val touchRefreshRate = TouchRefreshRate(this)
 
@@ -103,7 +91,6 @@ class MainActivity : ComponentActivity() {
                 openPlayer++
             }
             intent?.let(::takeLink)
-            intent?.let(::takeAuthLink)
         }
 
         lifecycleScope.launch {
@@ -121,61 +108,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             dev.lelonio.square.ui.theme.ChosenTheme {
-                val auth = remember { dev.lelonio.square.auth.SpotterAuthStore(applicationContext) }
-                var authEmail by remember { mutableStateOf<String?>(null) }
-                var authChecked by remember { mutableStateOf(false) }
-                var signedInTransition by remember { mutableStateOf(false) }
-                LaunchedEffect(auth) {
-                    val startedAt = android.os.SystemClock.elapsedRealtime()
-                    authEmail = auth.restoreSession()
-                    val splashTimeLeft = 2_400L - (android.os.SystemClock.elapsedRealtime() - startedAt)
-                    if (splashTimeLeft > 0) kotlinx.coroutines.delay(splashTimeLeft)
-                    authChecked = true
-                }
-                LaunchedEffect(signedInTransition) {
-                    if (signedInTransition) {
-                        kotlinx.coroutines.delay(1_050L)
-                        signedInTransition = false
-                    }
-                }
-                when {
-                    !authChecked -> SpotterStartupScreen()
-                    signedInTransition -> SpotterSignInSuccessScreen()
-                    authEmail == null -> SpotterAuthScreen(
-                        auth = auth,
-                        onSignedIn = {
-                            authEmail = it
-                            recoveryTokenHash = null
-                            recoveryAccessToken = null
-                            recoveryRefreshToken = null
-                            signupTokenHash = null
-                            signupAccessToken = null
-                            signupRefreshToken = null
-                            signedInTransition = true
-                        },
-                        recoveryTokenHash = recoveryTokenHash,
-                        recoveryAccessToken = recoveryAccessToken,
-                        recoveryRefreshToken = recoveryRefreshToken,
-                        signupTokenHash = signupTokenHash,
-                        signupAccessToken = signupAccessToken,
-                        signupRefreshToken = signupRefreshToken,
-                    )
-                    else -> SquareApp(
-                        player = controller,
-                        onPlay = ::play,
-                        onEnqueue = ::enqueue,
-                        onEnqueueAll = ::enqueueAll,
-                        openPlayer = openPlayer,
-                        link = link,
-                        spotterEmail = authEmail.orEmpty(),
-                        onSpotterSignOut = {
-                            lifecycleScope.launch {
-                                auth.signOut()
-                                authEmail = null
-                            }
-                        },
-                    )
-                }
+                SquareApp(
+                    player = controller,
+                    onPlay = ::play,
+                    onEnqueue = ::enqueue,
+                    onEnqueueAll = ::enqueueAll,
+                    openPlayer = openPlayer,
+                    link = link,
+                )
             }
         }
     }
@@ -307,30 +247,6 @@ class MainActivity : ComponentActivity() {
             openPlayer++
         }
         takeLink(intent)
-        takeAuthLink(intent)
-    }
-
-    private fun takeAuthLink(intent: android.content.Intent) {
-        val uri = intent.data ?: return
-        if (uri.scheme != "spotter" || uri.host != "open") return
-        val fragment = uri.fragment
-            ?.let { android.net.Uri.parse("https://spotter.invalid/?$it") }
-        val type = uri.getQueryParameter("type") ?: fragment?.getQueryParameter("type")
-        val tokenHash = uri.getQueryParameter("token_hash") ?: fragment?.getQueryParameter("token_hash")
-        val accessToken = uri.getQueryParameter("access_token") ?: fragment?.getQueryParameter("access_token")
-        val refreshToken = uri.getQueryParameter("refresh_token") ?: fragment?.getQueryParameter("refresh_token")
-        when (type) {
-            "recovery" -> {
-                recoveryTokenHash = tokenHash
-                recoveryAccessToken = accessToken
-                recoveryRefreshToken = refreshToken
-            }
-            "signup" -> {
-                signupTokenHash = tokenHash
-                signupAccessToken = accessToken
-                signupRefreshToken = refreshToken
-            }
-        }
     }
 
     /**

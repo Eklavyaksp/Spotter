@@ -76,9 +76,6 @@ android {
         targetSdk = 35
         versionCode = 96
         versionName = "2.12.20"
-        buildConfigField("String", "SUPABASE_URL", "\"https://evvansjibiithttoxvyr.supabase.co\"")
-        buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_259o-HyGyMHl0TJCd2Uq-g_Qb3UdXJF\"")
-        buildConfigField("String", "SUPABASE_PASSKEY_ANDROID_ORIGIN", "\"android:apk-key-hash:IXSpDLej17Mi84GIF7Z0wQWbM6BQobFw9dGzyl3UkMw\"")
         buildConfigField("String", "UPDATE_FEED", "\"${spottersUpdateFeed}\"")
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")
@@ -244,8 +241,6 @@ dependencies {
     // player use is compiled before it is needed rather than while it runs.
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.androidx.browser)
     // An isolated JavaScript engine, no page around it: runs the challenge
     // solver YouTube's signed-in streams need; see PlayerChallenges.

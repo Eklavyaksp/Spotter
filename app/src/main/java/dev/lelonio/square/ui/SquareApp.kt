@@ -464,8 +464,6 @@ fun SquareApp(
     openPlayer: Int = 0,
     /** A Spotify link the app was opened with; see [LinkRequest]. */
     link: LinkRequest? = null,
-    spotterEmail: String = "",
-    onSpotterSignOut: () -> Unit = {},
     viewModel: MainViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -2127,12 +2125,11 @@ fun SquareApp(
                                 onConnectWebApi = viewModel::connectWebApi,
                                 onDisconnectWebApi = viewModel::disconnectWebApi,
                                 onLogOut = viewModel::logOut,
+                                onLogOut = viewModel::logOut,
                                 onShowTutorial = {},
                                 language = language,
                                 onLanguage = setLanguage,
                                 onBack = { navController.popBackStack() },
-                                spotterEmail = spotterEmail,
-                                onSpotterSignOut = onSpotterSignOut,
                                 listeningEvents = listeningEvents,
                                 onYouTubeSignIn = { showYouTubeLogin = true },
                                 onYouTubeChannelChange = {
@@ -4041,14 +4038,10 @@ fun SquareApp(
                     val panelName = readyAccount?.displayName?.takeIf(String::isNotBlank) ?: "Yash Ksp"
                     SpotterSidePanel(
                         name = panelName,
-                        email = spotterEmail,
+                        subtitle = "Listening profile",
                         avatarUrl = readyAccount?.avatarUrl,
                         events = listeningEvents,
                         onDismiss = { sidePanelOpen = false },
-                        onAddAccount = {
-                            sidePanelOpen = false
-                            navController.navigate(Routes.SETTINGS)
-                        },
                         onOpenRecents = {
                             sidePanelOpen = false
                             navController.navigate(Routes.LIBRARY)
@@ -4061,10 +4054,7 @@ fun SquareApp(
                             sidePanelOpen = false
                             navController.navigate(Routes.SETTINGS)
                         },
-                        onSignOut = {
-                            sidePanelOpen = false
-                            onSpotterSignOut()
-                        },
+                        onSignOut = { sidePanelOpen = false },
                     )
                 }
 

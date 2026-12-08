@@ -172,13 +172,12 @@ fun SettingsScreen(
     onConnectWebApi: () -> Unit,
     onDisconnectWebApi: () -> Unit,
     onLogOut: () -> Unit,
+    onLogOut: () -> Unit,
     onShowTutorial: () -> Unit,
     /** The chosen language tag, empty for the phone's own. */
     language: String,
     onLanguage: (String) -> Unit,
     onBack: () -> Unit,
-    spotterEmail: String = "",
-    onSpotterSignOut: () -> Unit = {},
     listeningEvents: List<ListeningEvent> = emptyList(),
     /** Opens the Google sign-in web view; see YouTubeLoginScreen. */
     onYouTubeSignIn: () -> Unit = {},
@@ -398,29 +397,9 @@ fun SettingsScreen(
     ) {
         item("top") { heading(shown) }
 
-        if (shown == null) item("pages") {
-            // On YouTube Music, the Google account says who this is. The
-            // library's own answer outlived a sign-out: the card went on
-            // showing a name, a picture and a count of playlists for an account
-            // the app was no longer signed in to.
-            SettingsIndex(
-                name = "Spotter account",
-                note = spotterEmail.ifBlank {
-                    if (ready != null) stringResource(R.string.playlist_count, ready.playlists.size)
-                    else stringResource(R.string.log_in_to_resume)
-                },
-                avatarUrl = ready?.avatarUrl,
-            ) { goTo(it) }
-        }
-
-        // Who this is, before anything that can be done about it. Nothing else
-        // on the page is worth as much room: the picture and the name answer
-        // the question people open this page with.
-        if (shown == SettingsPage.Account && showSpotify) item("account") {
+        if (shown == SettingsPage.Account && showSpotify) item("account-profile") {
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -428,9 +407,7 @@ fun SettingsScreen(
                     url = ready?.avatarUrl,
                     name = ready?.displayName,
                     size = 96.dp,
-                    modifier = Modifier
-                        .size(96.dp)
-                        .softShadow(CircleShape, elevation = 16.dp),
+                    modifier = Modifier.size(96.dp).softShadow(CircleShape, elevation = 16.dp),
                     decodeSize = 96.dp,
                 )
                 Text(
@@ -441,11 +418,8 @@ fun SettingsScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (ready != null) {
-                        stringResource(R.string.playlist_count, ready.playlists.size)
-                    } else {
-                        stringResource(R.string.log_in_to_resume)
-                    },
+                    if (ready != null) stringResource(R.string.playlist_count, ready.playlists.size)
+                    else stringResource(R.string.log_in_to_resume),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkDim,
                 )
@@ -456,35 +430,22 @@ fun SettingsScreen(
         }
 
         if (shown == SettingsPage.Account && showSpotify) groupHeading(Group.SETUP, open = "setup" in openGroups) { toggleGroup("setup") }
-
         if (shown == SettingsPage.Account && showSpotify && "setup" in openGroups) groupItem("webapi", Group.SETUP) {
             Section(stringResource(R.string.web_api)) {
                 if (webApi.connected) {
                     InfoRow(stringResource(R.string.application), stringResource(R.string.connected))
                     RowDivider()
-                    InfoRow(
-                        stringResource(R.string.client_id),
-                        webApi.clientId.take(8) + if (webApi.clientId.length > 8) "…" else "",
-                    )
+                    InfoRow(stringResource(R.string.client_id), webApi.clientId.take(8) + if (webApi.clientId.length > 8) "…" else "")
                     RowDivider()
                     ActionRow(stringResource(R.string.disconnect), destructive = true, onClick = onDisconnectWebApi)
-                } else {
-                    // The full explanation, because with no application
-                    // connected search does not work at all and the reason is
-                    // not something anyone would guess.
-                    WebApiSetup(webApi, backdrop, onClientIdChange, onConnectWebApi)
-                }
+                } else WebApiSetup(webApi, backdrop, onClientIdChange, onConnectWebApi)
             }
         }
-
         if (shown == SettingsPage.Account && showSpotify && "setup" in openGroups) groupItem("tutorial", Group.SETUP) {
             Section(stringResource(R.string.guide)) {
-                ActionRow(stringResource(R.string.see_setup_again), destructive = false) {
-                    onShowTutorial()
-                }
+                ActionRow(stringResource(R.string.see_setup_again), destructive = false, onClick = onShowTutorial)
             }
         }
-
         if (shown == SettingsPage.Account && showSpotify && "setup" in openGroups) groupEnd(Group.SETUP)
 
         if (shown == SettingsPage.Playback) groupHeading(Group.SOUND, open = "sound" in openGroups) { toggleGroup("sound") }
@@ -941,14 +902,6 @@ fun SettingsScreen(
                 ActionRow("Email support · eklavyaksp840@gmail.com", destructive = false) {
                     uriHandler.openUri("mailto:eklavyaksp840@gmail.com")
                 }
-                if (spotterEmail.isNotBlank()) {
-                    RowDivider()
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
-                        Text("Spotters account", style = MaterialTheme.typography.labelMedium, color = InkDim)
-                        Text(spotterEmail, style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = onSpotterSignOut) { Text("Sign out") }
-                    }
-                }
                 RowDivider()
                 Licences()
                 RowDivider()
@@ -997,16 +950,13 @@ fun SettingsScreen(
 
         if (shown == SettingsPage.About && "permissions" in openGroups) groupEnd(Group.PERMISSIONS)
 
-        // Spotify's sign-out, so only while Spotify is the source. On YouTube
-        // Music the account section above has its own, and this one signed the
-        // app out of Spotify from a page about a Google account.
-        if (ready != null && shown == SettingsPage.Account && showSpotify) {
-            item("logout") {
-                Section(null) {
-                    ActionRow(stringResource(R.string.log_out), destructive = true, onClick = onLogOut)
-                }
+        if (ready != null && shown == SettingsPage.Account && showSpotify) item("source-sign-out") {
+            Section(null) {
+                ActionRow(stringResource(R.string.log_out), destructive = true, onClick = onLogOut)
             }
         }
+
+
     }
     }
     }
@@ -1018,19 +968,18 @@ fun SettingsScreen(
  * Four, and no deeper: a page that holds one row is a row that was hidden, and
  * a tree that goes further than this is somewhere to lose things in.
  *
- * The order is how often they are wanted. The account is what a first launch
- * comes here for, playback is what a settled install comes back for, and the
- * rest is read once.
+ * The order is how often they are wanted: playback first, then the controls
+ * and information most listeners return to.
  */
 private enum class SettingsPage(
     @StringRes val title: Int,
     /** One line under the name, so a page can be chosen without opening it. */
     @StringRes val summary: Int,
-    /** The mark on its tile; see SettingsIndex. */
+    /** The mark shown on the page tile. */
     val icon: ImageVector,
 ) {
     Account(R.string.account, R.string.page_account_summary, PhosphorIcons.Regular.UserCircle),
-    ListeningStats(R.string.listening_stats, R.string.listening_stats_summary, PhosphorIcons.Regular.ChartLineUp),
+        ListeningStats(R.string.listening_stats, R.string.listening_stats_summary, PhosphorIcons.Regular.ChartLineUp),
     Playback(R.string.page_playback, R.string.page_playback_summary, PhosphorIcons.Regular.Waveform),
     // Its own page rather than a section of the app's: the preview has to stay
     // on screen while the numbers under it move, and a section inside a list
@@ -1049,71 +998,6 @@ private enum class SettingsPage(
 /** How long a page takes to arrive, and how quickly the last one goes. */
 private const val PAGE_TRAVEL_MS = 260
 private const val PAGE_FADE_MS = 140
-
-/**
- * The way in: whose account this is, and the four places to go.
- *
- * Five identical rows was a list of words where the first thing anyone wants
- * to see is whether they are signed in and as whom. The account is a card with
- * their picture on it, and the rest are tiles two abreast — a shape you can
- * aim at, and one that says these are four places rather than four settings.
- */
-@Composable
-private fun SettingsIndex(
-    name: String?,
-    note: String,
-    avatarUrl: String?,
-    onOpen: (SettingsPage) -> Unit,
-) {
-    Column(
-        Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(Ink.copy(alpha = 0.07f))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            dev.lelonio.square.ui.components.ProfilePicture(
-                url = avatarUrl,
-                name = name,
-                size = 56.dp,
-                modifier = Modifier
-                    .size(56.dp)
-                    .softShadow(CircleShape, elevation = 10.dp),
-                decodeSize = 56.dp,
-            )
-            Column(
-                Modifier
-                    .weight(1f)
-                    .padding(start = 14.dp),
-            ) {
-                Text(
-                    name ?: stringResource(R.string.not_connected),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = InkDim,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-
-        SettingsPage.entries.filter { it != SettingsPage.Account && it != SettingsPage.Glass }.forEach { page ->
-            PageTile(page, Modifier.fillMaxWidth()) { onOpen(page) }
-        }
-
-        IndexFooter()
-    }
-}
 
 /**
  * What Square is keeping, as a bar and a legend.
