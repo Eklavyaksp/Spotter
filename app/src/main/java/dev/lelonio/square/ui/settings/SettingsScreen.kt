@@ -172,7 +172,6 @@ fun SettingsScreen(
     onConnectWebApi: () -> Unit,
     onDisconnectWebApi: () -> Unit,
     onLogOut: () -> Unit,
-    onLogOut: () -> Unit,
     onShowTutorial: () -> Unit,
     /** The chosen language tag, empty for the phone's own. */
     language: String,
