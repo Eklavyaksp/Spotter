@@ -74,8 +74,8 @@ android {
         minSdk = 26
         // soloist-android spike: 28 lets the app execute what it downloads.
         targetSdk = 35
-        versionCode = 97
-        versionName = "2.12.21"
+        versionCode = 96
+        versionName = "2.12.20"
         buildConfigField("String", "SUPABASE_URL", "\"https://evvansjibiithttoxvyr.supabase.co\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"sb_publishable_259o-HyGyMHl0TJCd2Uq-g_Qb3UdXJF\"")
         buildConfigField("String", "SUPABASE_PASSKEY_ANDROID_ORIGIN", "\"android:apk-key-hash:IXSpDLej17Mi84GIF7Z0wQWbM6BQobFw9dGzyl3UkMw\"")
