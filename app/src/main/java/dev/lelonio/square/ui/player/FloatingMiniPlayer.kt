@@ -14,6 +14,7 @@ package dev.lelonio.square.ui.player
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -65,6 +66,8 @@ import com.adamglin.phosphoricons.fill.Devices
 import com.adamglin.phosphoricons.fill.Pause
 import com.adamglin.phosphoricons.fill.Play
 import com.adamglin.phosphoricons.fill.SkipForward
+import com.adamglin.phosphoricons.fill.Heart
+import com.adamglin.phosphoricons.regular.Heart
 import dev.lelonio.square.R
 import dev.lelonio.square.ui.glass.InteractiveHighlight
 import dev.lelonio.square.ui.glass.ScrollingWaveformSeekBar
@@ -97,6 +100,8 @@ fun FloatingMiniPlayer(
      * less than which room, and the screen was saying nothing about it at all.
      */
     remoteLabel: String? = null,
+    liked: Boolean = false,
+    onToggleLike: (() -> Unit)? = null,
     /** Spotify's DJ is talking: its lights in place of the cover; see DjVoice. */
     djSpeaking: Boolean = false,
     /** Folded: the strip has room for the song and one button, nothing else. */
@@ -296,8 +301,32 @@ fun FloatingMiniPlayer(
                 }
             }
 
-            // Skip first and play second, which is the order asked for: the
-            // button that starts the music is the one nearest the thumb.
+            // Keep the like action beside the transport controls.
+            if (fold < 1f && onToggleLike != null) {
+                IconButton(
+                    onClick = onToggleLike,
+                    enabled = fold < 0.5f,
+                    modifier = Modifier
+                        .width(ControlSize * (1f - fold))
+                        .height(controlSize)
+                        .graphicsLayer { alpha = 1f - fold }
+                        .clipToBounds(),
+                ) {
+                    Icon(
+                        imageVector = if (liked) {
+                            PhosphorIcons.Fill.Heart
+                        } else {
+                            PhosphorIcons.Regular.Heart
+                        },
+                        contentDescription = stringResource(
+                            if (liked) R.string.remove_from_liked else R.string.liked_songs,
+                        ),
+                        tint = if (liked) MiniPlayerAccent else contentColor.copy(alpha = 0.8f),
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
+            }
+
             if (fold < 1f) {
                 IconButton(onClick = onNext, enabled = fold < 0.5f,
                     modifier = Modifier.width(ControlSize * (1f - fold)).height(controlSize)
@@ -313,7 +342,10 @@ fun FloatingMiniPlayer(
 
             IconButton(
                 onClick = onTogglePlay,
-                modifier = Modifier.size(controlSize),
+                modifier = Modifier
+                    .size(controlSize)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(MiniPlayerAccent),
             ) {
                 // The same ring the full player draws, for the same reason: a
                 // track being fetched can take long enough that a tap on play
@@ -322,7 +354,7 @@ fun FloatingMiniPlayer(
                 Box(contentAlignment = Alignment.Center) {
                     if (state.isBuffering) {
                         CircularProgressIndicator(
-                            color = contentColor.copy(alpha = 0.5f),
+                            color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f),
                             strokeWidth = 1.5.dp,
                             modifier = Modifier.size(androidx.compose.ui.unit.lerp(34.dp, 30.dp, fold)),
                         )
@@ -332,7 +364,7 @@ fun FloatingMiniPlayer(
                         contentDescription = stringResource(
                             if (state.wantsPlay) R.string.pause else R.string.play,
                         ),
-                        tint = contentColor,
+                        tint = androidx.compose.ui.graphics.Color.Black,
                         modifier = Modifier.size(androidx.compose.ui.unit.lerp(24.dp, 20.dp, fold)),
                     )
                 }
@@ -352,7 +384,7 @@ fun FloatingMiniPlayer(
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp)
                 .height(2.dp),
-            color = MaterialTheme.colorScheme.primary,
+            color = MiniPlayerAccent,
             trackColor = contentColor.copy(alpha = 0.18f),
             drawStopIndicator = {},
         )

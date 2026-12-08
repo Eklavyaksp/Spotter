@@ -1479,7 +1479,14 @@ fun SquareApp(
             Box(Modifier.fillMaxSize()) {
                 val navController = rememberNavController()
                 // The settings, for the headings of the main tabs; see tabAccount.
-                androidx.compose.runtime.SideEffect { openSettings.value = { sidePanelOpen = true } }
+                androidx.compose.runtime.SideEffect {
+                    openSettings.value = {
+                        sidePanelOpen = false
+                        navController.navigate(Routes.SETTINGS) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
                 val openList: (CatalogPlaylist) -> Unit = { playlist ->
                     if (playlist.uri == dev.lelonio.square.data.Catalog.DJ_URI) startDj()
                     else navController.openPlaylist(viewModel, playlist)
@@ -2447,17 +2454,14 @@ fun SquareApp(
                         shape = barShape,
                         highlightAlpha = 0.3f,
                     )
-                    // The same pane, on the pill above it, unless the settings
-                    // have singled that one out.
-                    val pillGlass = if (glassConfig.miniPlayerEnabled == glassConfig.navBarEnabled) {
-                        barGlass
-                    } else {
-                        Modifier.liquidGlass(
-                            config = pillConfig,
-                            shape = barShape,
-                            highlightAlpha = 0.3f,
-                        )
-                    }
+                    // The mini player uses the same glass settings with a
+                    // squarer Spotify-style dock silhouette.
+                    val miniPlayerShape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                    val pillGlass = Modifier.liquidGlass(
+                        config = pillConfig,
+                        shape = miniPlayerShape,
+                        highlightAlpha = 0.3f,
+                    )
 
                     // How far the player has to travel, for the pull that opens
                     // it. Read once here rather than per frame of the drag.
@@ -2474,6 +2478,22 @@ fun SquareApp(
                                 djSpeaking = djSpeaking,
                                 positionMs = positionMs,
                                 remoteLabel = remote?.takeIf { showConnectedDevice }?.let { remoteLabel },
+                                liked = playback.mediaId in likedTracks,
+                                onToggleLike = playback.mediaId
+                                    ?.takeIf {
+                                        it.startsWith("spotify:track:") &&
+                                            backend == dev.lelonio.square.backend.BackendId.SPOTIFY
+                                    }
+                                    ?.let { uri ->
+                                        {
+                                            viewModel.toggleLike(
+                                                uri,
+                                                playback.title,
+                                                playback.artist,
+                                                playback.artworkUrl,
+                                            )
+                                        }
+                                    },
                                 modifier = accessoryModifier
                                     .fillMaxWidth()
                                     .then(pillGlass)
