@@ -90,6 +90,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -112,6 +113,7 @@ import kotlinx.coroutines.withContext
 import dev.lelonio.square.backend.spotify.panelAt
 import androidx.core.graphics.scale
 import dev.lelonio.square.ui.glass.pressable
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
 import dev.lelonio.square.ui.glass.backdrop.drawBackdrop
@@ -705,13 +707,13 @@ fun PlayerScreen(
     }
     val chrome by animateFloatAsState(
         targetValue = if (lyricsAlone) 0f else 1f,
-        animationSpec = tween(if (lyricsAlone) LYRICS_ALONE_LEAVE_MS else LYRICS_ALONE_RETURN_MS),
+        animationSpec = tween(spotterMotionDuration(if (lyricsAlone) LYRICS_ALONE_LEAVE_MS else LYRICS_ALONE_RETURN_MS)),
         label = "chrome",
     )
 
     val canvasBlur by animateDpAsState(
         targetValue = if (panelOpen) PANEL_BLUR else 0.dp,
-        animationSpec = tween(320),
+        animationSpec = tween(spotterMotionDuration(320)),
         label = "canvasBlur",
     )
 
@@ -721,7 +723,7 @@ fun PlayerScreen(
     // and on the same signal.
     val panelDim by animateFloatAsState(
         targetValue = if (panelOpen) PANEL_DIM else 0f,
-        animationSpec = tween(320),
+        animationSpec = tween(spotterMotionDuration(320)),
         label = "panelDim",
     )
 
@@ -1014,7 +1016,7 @@ fun PlayerScreen(
             Box(Modifier.fillMaxSize()) {
             Crossfade(
                 targetState = canvas,
-                animationSpec = tween(500),
+                animationSpec = tween(spotterMotionDuration(500)),
                 label = "canvas",
                 modifier = Modifier
                     .fillMaxSize()
@@ -2391,7 +2393,7 @@ private fun TopBar(
                 // the player not already spoken for.
                 PlayerPanel.NONE -> source.ifBlank { stringResource(R.string.now_playing) }
             },
-            animationSpec = tween(220),
+            animationSpec = tween(spotterMotionDuration(220)),
             label = "topBarTitle",
             modifier = Modifier.weight(1f),
         ) { title ->
@@ -2525,7 +2527,7 @@ private fun Cover(
     ) {
         Crossfade(
             targetState = state.artworkUrl to state.title,
-            animationSpec = tween(320),
+            animationSpec = tween(spotterMotionDuration(320)),
             label = "art",
         ) { (url, title) ->
             Artwork(
@@ -2784,7 +2786,7 @@ internal fun Controls(
                     }
                     Crossfade(
                         state.wantsPlay,
-                        animationSpec = tween(180),
+                        animationSpec = tween(spotterMotionDuration(180)),
                         label = "playPause",
                     ) { playing ->
                         Icon(
@@ -3217,10 +3219,10 @@ private fun LyricsStage(
                     .align(Alignment.TopEnd)
                     .systemBarsPadding()
                     .padding(12.dp)
-                    .size(44.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.42f))
-                    .clickable(onClick = onToggleFullscreen),
+                    .clickable(role = Role.Button, onClick = onToggleFullscreen),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -3351,8 +3353,9 @@ private fun SungLine(
     AnimatedContent(
         targetState = line,
         transitionSpec = {
-            (fadeIn(tween(320)) + androidx.compose.animation.slideInVertically(tween(320)) { it / 3 })
-                .togetherWith(fadeOut(tween(220)))
+            (fadeIn(tween(spotterMotionDuration(320))) +
+                androidx.compose.animation.slideInVertically(tween(spotterMotionDuration(320))) { it / 3 })
+                .togetherWith(fadeOut(tween(spotterMotionDuration(220))))
         },
         label = "sungLine",
         contentAlignment = Alignment.BottomCenter,
