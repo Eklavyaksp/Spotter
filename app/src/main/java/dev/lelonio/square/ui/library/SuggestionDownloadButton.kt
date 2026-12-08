@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +29,7 @@ import com.adamglin.phosphoricons.fill.ArrowCircleDown
 import com.adamglin.phosphoricons.regular.ArrowClockwise
 import com.adamglin.phosphoricons.regular.DownloadSimple
 import dev.lelonio.square.data.DownloadState
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 
 /** A compact orbit loader for a suggested track's single-song download. */
 @Composable
@@ -82,15 +82,18 @@ internal fun SuggestionDownloadButton(
 
 @Composable
 private fun OrbitDownloadLoader(progress: Float?, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "suggestion-download")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 880, easing = LinearEasing),
-        ),
-        label = "suggestion-download-orbit",
-    )
+    val phase = if (remember { spotterMotionEnabled() }) {
+        rememberInfiniteTransition(label = "suggestion-download").animateFloat(
+            initialValue = 0f,
+            targetValue = 8f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 880, easing = LinearEasing),
+            ),
+            label = "suggestion-download-orbit",
+        ).value
+    } else {
+        0f
+    }
     val brand = Color(0xFF05CA60)
     Canvas(modifier) {
         val cell = size.minDimension * 0.19f

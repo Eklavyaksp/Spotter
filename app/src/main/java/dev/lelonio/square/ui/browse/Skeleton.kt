@@ -18,13 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 
 /**
  * The shape of a row that has not arrived yet.
@@ -46,16 +46,19 @@ fun SkeletonRow(
     tiles: Int = 4,
     modifier: Modifier = Modifier,
 ) {
-    val breath = rememberInfiniteTransition(label = "skeleton")
-    val alpha by breath.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(BreathMs),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "skeletonBreath",
-    )
+    val alpha = if (remember { spotterMotionEnabled() }) {
+        rememberInfiniteTransition(label = "skeleton").animateFloat(
+            initialValue = 0.5f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(BreathMs),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "skeletonBreath",
+        ).value
+    } else {
+        0.72f
+    }
 
     Column(modifier.alpha(alpha)) {
         // Where the heading will be.
@@ -100,13 +103,16 @@ fun SkeletonRow(
  */
 @Composable
 fun SkeletonTrackRow(modifier: Modifier = Modifier) {
-    val breath = rememberInfiniteTransition(label = "skeletonTrack")
-    val alpha by breath.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(BreathMs), repeatMode = RepeatMode.Reverse),
-        label = "skeletonTrackBreath",
-    )
+    val alpha = if (remember { spotterMotionEnabled() }) {
+        rememberInfiniteTransition(label = "skeletonTrack").animateFloat(
+            initialValue = 0.5f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(animation = tween(BreathMs), repeatMode = RepeatMode.Reverse),
+            label = "skeletonTrackBreath",
+        ).value
+    } else {
+        0.72f
+    }
     Row(
         modifier
             .alpha(alpha)

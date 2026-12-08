@@ -91,6 +91,7 @@ import dev.lelonio.square.ui.glass.pressable
 import dev.lelonio.square.ui.player.GlassFilm
 import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.InkDim
+import dev.lelonio.square.ui.theme.spotterMotionDuration
 import dev.lelonio.square.ui.theme.softShadow
 import java.util.Calendar
 
@@ -402,8 +403,9 @@ fun HomeScreen(
                     transitionSpec = {
                         // Short and vertical: the sections do not move sideways
                         // when they are filtered, so neither should the change.
-                        (fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 14 })
-                            .togetherWith(fadeOut(tween(120)))
+                        (fadeIn(tween(spotterMotionDuration(220))) +
+                            slideInVertically(tween(spotterMotionDuration(260))) { it / 14 })
+                            .togetherWith(fadeOut(tween(spotterMotionDuration(120))))
                     },
                     label = "feed",
                 ) { current ->
@@ -501,7 +503,7 @@ fun HomeScreen(
                             (wrappedLoading && filter == Feed.WRAPPED))
                     ) {
                         items(SHELF_OUTLINES, key = { "shelf-outline-$it" }, contentType = { "skeleton" }) {
-                            Box(Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = tween(200))) {
+                            Box(Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = tween(spotterMotionDuration(200)))) {
                                 SkeletonSection(tileWidth = 152.dp, tileHeight = 152.dp)
                             }
                         }
@@ -510,14 +512,14 @@ fun HomeScreen(
                     // with the same title, and a key used twice crashes the list.
                     visible.forEachIndexed { index, shelf ->
                         item(key = "shelf-heading-$index-${shelf.title}", contentType = "shelf") {
-                            Box(Modifier.animateItem(fadeInSpec = tween(320), placementSpec = null, fadeOutSpec = null)) {
+                            Box(Modifier.animateItem(fadeInSpec = tween(spotterMotionDuration(320)), placementSpec = null, fadeOutSpec = null)) {
                                 // The first sits just under the chips, which
                                 // carry the header's margin already.
                                 Heading(shelf.title, top = if (index == 0) 12.dp else 30.dp)
                             }
                         }
                         item(key = "shelf-$index-${shelf.title}", contentType = "shelf") {
-                            Box(Modifier.animateItem(fadeInSpec = tween(320), placementSpec = null, fadeOutSpec = null)) {
+                            Box(Modifier.animateItem(fadeInSpec = tween(spotterMotionDuration(320)), placementSpec = null, fadeOutSpec = null)) {
                                 Carousel(shelf.items, key = { it.uri }) { entry ->
                                     PlaylistTile(entry) {
                                         if (dev.lelonio.square.data.SpotifyPodcasts.isEpisode(entry.uri)) {
