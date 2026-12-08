@@ -32,10 +32,12 @@ sdkmanager="$cmdline_tools/bin/sdkmanager"
 yes | "$sdkmanager" --licenses >/dev/null || true
 "$sdkmanager" \
   "platform-tools" \
-  "platforms;android-37" \
+  "platforms;android-37.0" \
   "build-tools;36.0.0" \
   "ndk;28.2.13676358" \
   "cmake;3.22.1"
 
-rustup target add aarch64-linux-android
-cargo install cargo-ndk --locked
+rustup toolchain install stable --profile minimal \
+  --target aarch64-linux-android --target armv7-linux-androideabi
+rustup default stable
+command -v cargo-ndk >/dev/null 2>&1 || cargo install cargo-ndk --version 4.1.2 --locked
