@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sudo apt-get update
-sudo apt-get install -y --no-install-recommends ca-certificates curl unzip cmake ninja-build clang pkg-config
+if [[ "${EUID}" -eq 0 ]]; then
+  apt_cmd=()
+else
+  command -v sudo >/dev/null 2>&1 || {
+    echo "This setup needs root or sudo to install Android build tools." >&2
+    exit 1
+  }
+  apt_cmd=(sudo)
+fi
+
+"${apt_cmd[@]}" apt-get update
+"${apt_cmd[@]}" apt-get install -y --no-install-recommends ca-certificates curl unzip cmake ninja-build clang pkg-config
 
 sdk_root="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
 cmdline_tools="$sdk_root/cmdline-tools/latest"
