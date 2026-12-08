@@ -1,7 +1,7 @@
 {
-  "version": "2.12.19",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.19-arm64.apk",
-  "size": 18903355,
-  "sha256": "d242042663403de34550d3fd4e3a7a104424ff3ec0dd5ae8ce487d6e104cf84c",
-  "notes": "Adds a Most played shelf in Library and spring selection motion for home feed filters."
+  "version": "2.12.20",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.20-arm64.apk",
+  "size": 18903331,
+  "sha256": "602b7b9d63e551c51e1505550917776ef810f1393f9a1513ed52641bcd939fa4",
+  "notes": "Updates Spotter account sign-in and recommendations."
 }
