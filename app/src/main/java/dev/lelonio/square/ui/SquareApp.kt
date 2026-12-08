@@ -179,6 +179,7 @@ import androidx.compose.animation.togetherWith
 import dev.lelonio.square.ui.theme.SquareTheme
 import dev.lelonio.square.ui.theme.rememberArtworkColor
 import dev.lelonio.square.ui.theme.rememberArtworkFootColor
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 import dev.lelonio.square.ui.theme.spotterMotionDuration
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -396,7 +397,7 @@ private fun tabEnter(step: Int): androidx.compose.animation.EnterTransition =
     androidx.compose.animation.slideInHorizontally(
         tween(spotterMotionDuration(260), easing = androidx.compose.animation.core.EaseOutCubic),
     ) { it * step / 16 } +
-        androidx.compose.animation.fadeIn(tween(spotterMotionDuration(180), delayMillis = if (android.animation.ValueAnimator.areAnimatorsEnabled()) TAB_EXIT_MS / 2 else 0))
+        androidx.compose.animation.fadeIn(tween(spotterMotionDuration(180), delayMillis = if (spotterMotionEnabled()) TAB_EXIT_MS / 2 else 0))
 
 private fun tabExit(): androidx.compose.animation.ExitTransition =
     androidx.compose.animation.fadeOut(tween(spotterMotionDuration(TAB_EXIT_MS)))

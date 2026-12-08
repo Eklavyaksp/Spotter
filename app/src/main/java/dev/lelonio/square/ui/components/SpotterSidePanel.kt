@@ -67,6 +67,7 @@ import androidx.compose.material3.MaterialTheme
 import dev.lelonio.square.data.ListeningEvent
 import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.InkDim
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 import dev.lelonio.square.ui.theme.spotterMotionDuration
 
 @Composable
@@ -84,7 +85,7 @@ fun SpotterSidePanel(
 ) {
     var showingStats by rememberSaveable { mutableStateOf(false) }
     var panelEntered by remember { mutableStateOf(false) }
-    val systemMotionEnabled = remember { android.animation.ValueAnimator.areAnimatorsEnabled() }
+    val systemMotionEnabled = remember { spotterMotionEnabled() }
     val panelProgress by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (panelEntered) 1f else 0f,
         animationSpec = if (systemMotionEnabled) spring(dampingRatio = 0.82f, stiffness = 360f) else snap(),

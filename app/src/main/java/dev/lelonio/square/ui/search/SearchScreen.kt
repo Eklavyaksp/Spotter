@@ -40,6 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,6 +59,7 @@ import dev.lelonio.square.ui.player.GlassFilm
 import dev.lelonio.square.ui.settings.WebApiSetup
 import dev.lelonio.square.ui.theme.Ink
 import dev.lelonio.square.ui.theme.InkDim
+import dev.lelonio.square.ui.theme.spotterMotionEnabled
 import androidx.compose.foundation.clickable
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Regular
@@ -76,19 +80,33 @@ private enum class Kind(@StringRes val label: Int) {
 
 @Composable
 private fun SearchLoading() {
+    val motionEnabled = remember { spotterMotionEnabled() }
     val transition = rememberInfiniteTransition(label = "search-loader")
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val bars = if (motionEnabled) {
+        (0..3).map { index ->
+            transition.animateFloat(
+                initialValue = 0.35f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(460, delayMillis = index * 90),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "search-bar-$index",
+            ).value
+        }
+    } else {
+        listOf(0.62f, 0.8f, 0.7f, 0.5f)
+    }
+
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            repeat(4) { index ->
-                val level by transition.animateFloat(
-                    initialValue = 0.35f,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(460, delayMillis = index * 90),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                    label = "search-bar-$index",
-                )
+            bars.forEach { level ->
                 Box(
                     Modifier
                         .size(width = 5.dp, height = (9f + level * 18f).dp)
