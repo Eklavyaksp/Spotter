@@ -268,7 +268,7 @@ internal fun AppIcon(size: androidx.compose.ui.unit.Dp = 84.dp) {
             modifier = layer,
         )
         androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(dev.lelonio.square.R.mipmap.ic_launcher_foreground),
+            androidx.compose.ui.res.painterResource(dev.lelonio.square.R.drawable.spotter_launcher_foreground),
             contentDescription = null,
             modifier = layer,
         )

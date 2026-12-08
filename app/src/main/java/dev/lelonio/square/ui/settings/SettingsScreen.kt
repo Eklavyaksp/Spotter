@@ -303,7 +303,7 @@ fun SettingsScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.spotter_mark),
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.spotter_mark_v2),
                     contentDescription = stringResource(R.string.app_name),
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     modifier = Modifier.size(27.dp),

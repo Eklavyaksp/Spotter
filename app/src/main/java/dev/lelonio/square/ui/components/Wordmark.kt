@@ -149,7 +149,7 @@ fun AppGlyph(
         entered
     } else null
     androidx.compose.foundation.Image(
-        painter = painterResource(R.drawable.spotter_mark),
+        painter = painterResource(R.drawable.spotter_mark_v2),
         contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
         modifier = modifier.size(width = markWidth, height = size).then(
