@@ -57,6 +57,7 @@ import com.adamglin.phosphoricons.fill.SpotifyLogo
 import com.adamglin.phosphoricons.regular.Code
 import com.adamglin.phosphoricons.regular.Key
 import com.adamglin.phosphoricons.regular.Waveform
+import com.adamglin.phosphoricons.regular.User
 import com.adamglin.phosphoricons.regular.DownloadSimple
 import com.adamglin.phosphoricons.regular.Devices
 import dev.yashksp.riff.R
@@ -105,11 +106,16 @@ fun OnboardingScreen(
     val loggedIn = state is MainViewModel.UiState.Ready
     // The engine page only where Soloist runs (arm64).
     val context = androidx.compose.ui.platform.LocalContext.current
+    val localProfileStore = remember(context) { (context.applicationContext as dev.yashksp.riff.RiffApplication).preferences }
+    val savedProfile = localProfileStore.localProfile.value
+    var profileName by remember { mutableStateOf(savedProfile.name) }
+    var profilePhone by remember { mutableStateOf(savedProfile.phone) }
+    var profileEmail by remember { mutableStateOf(savedProfile.email) }
     val engine = remember { dev.yashksp.riff.playback.soloist.SoloistRuntime.isSupported(context) }
     val soloist = dev.yashksp.riff.ui.settings.rememberSoloistSetup()
     // Soloist chosen: its three steps follow the choice, one page each.
     val pages = buildList {
-        add(Page.WELCOME); add(Page.LOG_IN); add(Page.DASHBOARD); add(Page.CLIENT_ID)
+        add(Page.WELCOME); add(Page.PROFILE); add(Page.LOG_IN); add(Page.DASHBOARD); add(Page.CLIENT_ID)
         if (engine) {
             add(Page.ENGINE)
             if (soloist.chosen) { add(Page.SOLOIST_KEY); add(Page.SOLOIST_DOWNLOAD); add(Page.SOLOIST_SIGN_IN) }
@@ -119,7 +125,7 @@ fun OnboardingScreen(
     val last = pages.lastIndex
     val current = pages[step.coerceIn(0, last)]
     // A Soloist step moves on once it is done; until then the way on waits.
-    val stepDone = soloistStepDone(current, soloist)
+    val stepDone = soloistStepDone(current, soloist) && (current != Page.PROFILE || profileName.isNotBlank())
 
     SetupScaffold(
         top = {
@@ -136,7 +142,21 @@ fun OnboardingScreen(
             PrimaryButton(
                 stringResource(if (step == last) R.string.onboarding_start else R.string.next_step),
                 enabled = stepDone,
-                onClick = { if (step == last) onFinish() else step++ },
+                onClick = {
+                    if (step == last) onFinish() else {
+                        if (current == Page.PROFILE) {
+                            localProfileStore.saveLocalProfile(
+                                dev.yashksp.riff.data.PreferencesStore.LocalProfile(
+                                    name = profileName,
+                                    phone = profilePhone,
+                                    email = profileEmail,
+                                    photoUri = savedProfile.photoUri,
+                                ),
+                            )
+                        }
+                        step++
+                    }
+                },
             )
         },
         progress = step to pages.size,
@@ -156,6 +176,14 @@ fun OnboardingScreen(
             Column(Modifier.fillMaxWidth()) {
                 when (pages.getOrElse(shown) { Page.DONE }) {
                     Page.WELCOME -> Welcome(language, onLanguage)
+                    Page.PROFILE -> LocalProfileStep(
+                        name = profileName,
+                        onName = { profileName = it },
+                        phone = profilePhone,
+                        onPhone = { profilePhone = it },
+                        email = profileEmail,
+                        onEmail = { profileEmail = it },
+                    )
                     Page.LOG_IN -> LogIn(
                         loggedIn = loggedIn,
                         connecting = state is MainViewModel.UiState.Loading,
@@ -175,7 +203,41 @@ fun OnboardingScreen(
 }
 
 /** The guide's pages, in order; the Soloist ones only when it is chosen. */
-internal enum class Page { WELCOME, LOG_IN, DASHBOARD, CLIENT_ID, ENGINE, SOLOIST_KEY, SOLOIST_DOWNLOAD, SOLOIST_SIGN_IN, DONE }
+internal enum class Page { WELCOME, PROFILE, LOG_IN, DASHBOARD, CLIENT_ID, ENGINE, SOLOIST_KEY, SOLOIST_DOWNLOAD, SOLOIST_SIGN_IN, DONE }
+
+@Composable
+private fun LocalProfileStep(
+    name: String,
+    onName: (String) -> Unit,
+    phone: String,
+    onPhone: (String) -> Unit,
+    email: String,
+    onEmail: (String) -> Unit,
+) {
+    StepHeader("Make it yours", "", PhosphorIcons.Regular.User)
+    ProseText("Add a name for your profile. Contact details are optional and stay on this device.")
+    Spacer(Modifier.height(12.dp))
+    val fields = listOf(
+        Triple("Name", name, onName),
+        Triple("Phone (optional)", phone, onPhone),
+        Triple("Email (optional)", email, onEmail),
+    )
+    fields.forEach { (label, value, onValue) ->
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValue,
+            label = { Text(label) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Ink,
+                unfocusedTextColor = Ink,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = InkDim,
+            ),
+        )
+    }
+}
 
 /** Whether a Soloist step is done, so the way on opens; any other page always is. */
 internal fun soloistStepDone(page: Page, soloist: dev.yashksp.riff.ui.settings.SoloistSetupUi): Boolean = when (page) {

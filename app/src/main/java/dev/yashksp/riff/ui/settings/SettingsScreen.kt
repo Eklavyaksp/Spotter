@@ -32,6 +32,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -349,12 +351,34 @@ fun SettingsScreen(
                     bottom = contentPadding.calculateBottomPadding() + 20.dp,
                 ),
             ) {
-                items(
-                    items = SettingsPage.entries.filter { it != SettingsPage.Account || showSpotify },
-                    key = { it.name },
-                ) { page ->
-                    PageTile(page, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                        goTo(page)
+                val groups = listOf(
+                    "Account" to listOfNotNull(SettingsPage.Profile, SettingsPage.Account.takeIf { showSpotify }, SettingsPage.ListeningStats),
+                    "App" to listOf(SettingsPage.Playback, SettingsPage.Equalizer, SettingsPage.Downloads, SettingsPage.Notifications, SettingsPage.Updates, SettingsPage.About),
+                    "Appearance" to listOf(SettingsPage.General, SettingsPage.Glass),
+                )
+                groups.forEach { (label, pages) ->
+                    item("group-title-$label") {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkDim,
+                            modifier = Modifier.padding(start = 22.dp, top = 20.dp, bottom = 8.dp),
+                        )
+                    }
+                    item("group-card-$label") {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(if (dev.yashksp.riff.ui.theme.lightPage()) Color.White else Color(0xFF202020)),
+                        ) {
+                            pages.forEachIndexed { index, page ->
+                                if (index > 0) RowDivider()
+                                PageTile(page, Modifier.fillMaxWidth()) { goTo(page) }
+                            }
+                        }
                     }
                 }
                 item("footer") { IndexFooter() }
@@ -408,6 +432,71 @@ fun SettingsScreen(
                     color = InkDim,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
                 )
+            }
+        }
+        return@AnimatedContent
+    }
+
+    if (shown == SettingsPage.Profile) {
+        val store = remember(context) { app.preferences }
+        var profile by remember { mutableStateOf(store.localProfile.value) }
+        val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+                profile = profile.copy(photoUri = uri.toString())
+                store.saveLocalProfile(profile)
+            }
+        }
+        Column(Modifier.fillMaxSize()) {
+            heading(shown)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text("Saved on this device", color = InkDim, style = MaterialTheme.typography.bodyMedium)
+                Text("Profile ${profile.completeness}% complete", color = Ink, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+                Section("Your profile") {
+                    OutlinedTextField(
+                        value = profile.name,
+                        onValueChange = { profile = profile.copy(name = it) },
+                        label = { Text("Name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Ink, unfocusedTextColor = Ink, focusedLabelColor = settingsAccent(), unfocusedLabelColor = InkDim),
+                    )
+                    OutlinedTextField(
+                        value = profile.phone,
+                        onValueChange = { profile = profile.copy(phone = it) },
+                        label = { Text("Phone (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Ink, unfocusedTextColor = Ink, focusedLabelColor = settingsAccent(), unfocusedLabelColor = InkDim),
+                    )
+                    OutlinedTextField(
+                        value = profile.email,
+                        onValueChange = { profile = profile.copy(email = it) },
+                        label = { Text("Email (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Ink, unfocusedTextColor = Ink, focusedLabelColor = settingsAccent(), unfocusedLabelColor = InkDim),
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().clickable { photoPicker.launch(arrayOf("image/*")) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(PhosphorIcons.Regular.UserCircle, contentDescription = null, tint = Ink)
+                        Text(if (profile.photoUri == null) "Choose profile photo" else "Change profile photo", color = Ink, modifier = Modifier.padding(start = 12.dp).weight(1f))
+                        Icon(PhosphorIcons.Regular.CaretRight, contentDescription = null, tint = InkDim)
+                    }
+                    RowDivider()
+                    TextButton(
+                        onClick = { store.saveLocalProfile(profile); android.widget.Toast.makeText(context, "Profile saved on this device", android.widget.Toast.LENGTH_SHORT).show() },
+                        modifier = Modifier.align(Alignment.End).padding(end = 8.dp),
+                    ) { Text("Save profile") }
+                }
+                Text("Phone and email are optional and stay on this phone.", color = InkDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp))
             }
         }
         return@AnimatedContent
@@ -790,6 +879,25 @@ fun SettingsScreen(
             }
         }
 
+        if (shown == SettingsPage.General) item("dock-style") {
+            val store = remember(context) { app.preferences }
+            val dockStyle by store.dockStyle.collectAsStateWithLifecycle()
+            Section("Dock shape") {
+                dev.yashksp.riff.data.PreferencesStore.DockStyle.entries.forEachIndexed { index, style ->
+                    if (index > 0) RowDivider()
+                    ChoiceRow(
+                        label = when (style) {
+                            dev.yashksp.riff.data.PreferencesStore.DockStyle.SOFT -> "Soft corners"
+                            dev.yashksp.riff.data.PreferencesStore.DockStyle.SQUARE -> "Square"
+                            dev.yashksp.riff.data.PreferencesStore.DockStyle.PILL -> "Pill"
+                        },
+                        selected = style == dockStyle,
+                        icon = PhosphorIcons.Regular.SlidersHorizontal,
+                    ) { store.setDockStyle(style) }
+                }
+            }
+        }
+
         // The two settings that are Android's rather than the app's, and the
         // two people are sent to when the music stops in the background or a
         // notification never arrives.
@@ -1008,6 +1116,7 @@ private enum class SettingsPage(
     /** The mark shown on the page tile. */
     val icon: ImageVector,
 ) {
+    Profile(R.string.local_profile, R.string.local_profile_summary, PhosphorIcons.Regular.UserCircle),
     Account(R.string.account, R.string.page_account_summary, PhosphorIcons.Regular.UserCircle),
         ListeningStats(R.string.listening_stats, R.string.listening_stats_summary, PhosphorIcons.Regular.ChartLineUp),
     Playback(R.string.page_playback, R.string.page_playback_summary, PhosphorIcons.Regular.Waveform),

@@ -98,14 +98,13 @@ fun RiffTheme(
         transitionSpec = { tween(durationMillis = riffMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceAccent",
     ) { target ->
-        val base = Color(0xFFE0182D)
-        if (target.dark) base.liftFor(DarkBase) else base.deepenFor(LightBase)
+        if (target.dark) Color(0xFFE0182D).liftFor(DarkBase) else Color(0xFF168A4A).deepenFor(LightBase)
     }
     val pageBackground by themeTransition.animateColor(
         transitionSpec = { tween(durationMillis = riffMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceBackground",
     ) { target ->
-        if (target.dark) Color(0xFF100609) else Color(0xFFF8F5F6)
+        if (target.dark) Color(0xFF100609) else Color(0xFFF4FFF7)
     }
     val appearanceInk = if (useDarkTheme) DarkInk else LightInk
     val onAccent = inkOn(animatedAccent)
@@ -203,7 +202,7 @@ fun RiffTheme(
 }
 
 private val DarkBase = Color(0xFF0D0E11)
-private val LightBase = Color(0xFFF1F2F6)
+private val LightBase = Color(0xFFF4FFF7)
 
 /**
  * The film every glass surface is tinted with.
@@ -215,8 +214,9 @@ private val LightBase = Color(0xFFF1F2F6)
  */
 private val DarkFilm = Color.White.copy(alpha = 0.10f)
 private val DarkFilmStrong = Color.White.copy(alpha = 0.16f)
-private val LightFilm = Color.White.copy(alpha = 0.55f)
-private val LightFilmStrong = Color.White.copy(alpha = 0.72f)
+// Dense enough to keep black labels readable over the animated page tint.
+private val LightFilm = Color.White.copy(alpha = 0.92f)
+private val LightFilmStrong = Color.White.copy(alpha = 0.98f)
 
 /** Text and icons, on whichever side of the page they have to be read from. */
 private val DarkInk = Color(0xFFF7F8FA)

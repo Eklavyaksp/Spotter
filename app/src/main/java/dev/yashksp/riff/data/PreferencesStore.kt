@@ -491,6 +491,54 @@ class PreferencesStore(context: Context) {
             .apply()
     }
 
+    /** Optional personal details stay on this device; none are sent to a music provider. */
+    data class LocalProfile(
+        val name: String = "",
+        val phone: String = "",
+        val email: String = "",
+        val photoUri: String? = null,
+    ) {
+        val completeness: Int
+            get() = listOf(name.isNotBlank(), phone.isNotBlank(), email.isNotBlank(), photoUri != null)
+                .count { it } * 25
+    }
+
+    private val _localProfile = MutableStateFlow(
+        LocalProfile(
+            name = prefs.getString(KEY_LOCAL_PROFILE_NAME, "").orEmpty(),
+            phone = prefs.getString(KEY_LOCAL_PROFILE_PHONE, "").orEmpty(),
+            email = prefs.getString(KEY_LOCAL_PROFILE_EMAIL, "").orEmpty(),
+            photoUri = prefs.getString(KEY_LOCAL_PROFILE_PHOTO, null),
+        ),
+    )
+    val localProfile: StateFlow<LocalProfile> = _localProfile.asStateFlow()
+
+    fun saveLocalProfile(value: LocalProfile) {
+        val clean = value.copy(name = value.name.trim(), phone = value.phone.trim(), email = value.email.trim())
+        _localProfile.value = clean
+        prefs.edit()
+            .putString(KEY_LOCAL_PROFILE_NAME, clean.name)
+            .putString(KEY_LOCAL_PROFILE_PHONE, clean.phone)
+            .putString(KEY_LOCAL_PROFILE_EMAIL, clean.email)
+            .apply {
+                if (clean.photoUri == null) remove(KEY_LOCAL_PROFILE_PHOTO)
+                else putString(KEY_LOCAL_PROFILE_PHOTO, clean.photoUri)
+            }
+            .apply()
+    }
+
+    enum class DockStyle { SOFT, SQUARE, PILL }
+
+    private val _dockStyle = MutableStateFlow(
+        DockStyle.entries.firstOrNull { it.name == prefs.getString(KEY_DOCK_STYLE, null) } ?: DockStyle.SOFT,
+    )
+    val dockStyle: StateFlow<DockStyle> = _dockStyle.asStateFlow()
+
+    fun setDockStyle(value: DockStyle) {
+        _dockStyle.value = value
+        prefs.edit().putString(KEY_DOCK_STYLE, value.name).apply()
+    }
+
     fun lastUpdateCheck(): Long = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
 
     fun setLastUpdateCheck(value: Long) {
@@ -553,6 +601,11 @@ class PreferencesStore(context: Context) {
         const val KEY_BACKEND = "backend"
         const val KEY_PROFILE_NAME = "profile_name"
         const val KEY_PROFILE_ART = "profile_art"
+        const val KEY_LOCAL_PROFILE_NAME = "local_profile_name"
+        const val KEY_LOCAL_PROFILE_PHONE = "local_profile_phone"
+        const val KEY_LOCAL_PROFILE_EMAIL = "local_profile_email"
+        const val KEY_LOCAL_PROFILE_PHOTO = "local_profile_photo"
+        const val KEY_DOCK_STYLE = "dock_style"
         const val KEY_LAST_UPDATE_CHECK = "last_update_check"
         const val KEY_SKIPPED_UPDATE = "skipped_update"
         const val KEY_USER_COUNTRY = "user_country"

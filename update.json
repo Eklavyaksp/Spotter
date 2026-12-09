@@ -1,7 +1,7 @@
 {
-  "version": "2.12.23",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.23-arm64.apk",
-  "size": 18831325,
-  "sha256": "ce870a84e1cb8203234e58b816bdc091e6f4f9b3218ce464154346a506d2eabe",
-  "notes": "Riff identity and glossy red launcher mark, refined rounded dock and player controls, Settings index cleanup, and a working playlist import path. Existing install data and lyrics are retained."
+  "version": "2.12.24",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.24-arm64.apk",
+  "size": 18835229,
+  "sha256": "73829af96c611588f8741fe4055ca48187d3d6221a7be7934d6a170ce17c431e",
+  "notes": "Screenshot-inspired grouped Settings, saved local profile setup, dock shape choices, improved light theme contrast, and a clearer Spotify playlist loading fallback. Existing install data, lyrics, and playback ID are retained."
 }

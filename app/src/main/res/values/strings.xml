@@ -172,6 +172,8 @@
 
     <!-- Settings -->
     <string name="account">Account</string>
+    <string name="local_profile">Profile</string>
+    <string name="local_profile_summary">Name, optional contact details and photo</string>
     <string name="not_connected">Not connected</string>
     <string name="log_in_to_resume">Log in to carry on</string>
     <string name="connect_device">Connect device</string>

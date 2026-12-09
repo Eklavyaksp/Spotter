@@ -1404,6 +1404,12 @@ fun RiffApp(
             (context.applicationContext as dev.yashksp.riff.RiffApplication).glass
         }
         val glassConfig by glassStore.config.collectAsStateWithLifecycle()
+        val dockStyle by preferences.dockStyle.collectAsStateWithLifecycle()
+        val dockCorner = when (dockStyle) {
+            dev.yashksp.riff.data.PreferencesStore.DockStyle.SOFT -> 22.dp
+            dev.yashksp.riff.data.PreferencesStore.DockStyle.SQUARE -> 9.dp
+            dev.yashksp.riff.data.PreferencesStore.DockStyle.PILL -> 32.dp
+        }
 
         // Asking to read the music on the phone.
         //
@@ -2600,7 +2606,7 @@ fun RiffApp(
                     // Off a detail page the bar is tinted by what is playing,
                     // which is what those pages are tinted by too.
                     val surfaceTint = pageTint ?: songAccent
-                    val navSurface = if (dev.yashksp.riff.ui.theme.lightPage()) Color.White else Color(0xFF101114)
+                    val navSurface = if (dev.yashksp.riff.ui.theme.lightPage()) Color(0xFFF2F7F4) else Color(0xFF171214)
                     val barInk = if (dev.yashksp.riff.ui.theme.lightPage()) Color(0xFF16181B) else Color(0xFFF5F7F8)
 
                     // The colour the current tab is drawn in: the page's, never
@@ -2700,10 +2706,10 @@ fun RiffApp(
                             selectedStandaloneTabBackgroundColor = puckWash,
                         ),
                         shapes = FloatingTabBarDefaults.shapes(
-                            tabBarShape = RoundedCornerShape(22.dp),
-                            tabShape = RoundedCornerShape(16.dp),
+                            tabBarShape = RoundedCornerShape(dockCorner),
+                            tabShape = RoundedCornerShape((dockCorner.value * 0.72f).dp),
                             standaloneTabShape = RoundedCornerShape(50),
-                            accessoryShape = RoundedCornerShape(18.dp),
+                            accessoryShape = RoundedCornerShape((dockCorner.value * 0.82f).dp),
                         ),
                         sizes = FloatingTabBarDefaults.sizes(
                             // Measured off the reference running on this phone;

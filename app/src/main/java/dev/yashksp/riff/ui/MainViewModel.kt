@@ -6158,6 +6158,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         uri: String,
         showProgress: Boolean,
     ): List<CatalogTrack> {
+        // The gateway and a user's registered Web API app can resolve a list
+        // without the native playback session. The last-resort catalogue
+        // lookup cannot: calling it during cold start used to leak the native
+        // "engine not started" exception into the playlist/import screen.
+        if (!NativeBridge.isConnected && withTimeoutOrNull(8_000L) { awaitEngine() } != true) {
+            error("Spotify is still starting. Try opening a song, then retry this playlist.")
+        }
         val uris = Catalog.contextTrackUris(uri)
         if (uris.isEmpty()) return emptyList()
 
