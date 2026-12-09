@@ -219,7 +219,10 @@ private data class TrackMenuRequest(
 )
 
 object Routes {
+    const val WELCOME = "welcome"
+    const val PROFILE_ONBOARDING = "profile-onboarding"
     const val HOME = "home"
+    const val ADVANCED_SETTINGS = "advanced-settings"
     const val NEW = "new"
     const val RADIO = "radio"
     const val SEARCH = "search"
@@ -508,6 +511,7 @@ fun RiffApp(
         .collectAsStateWithLifecycle()
     val inPlaylists by viewModel.inPlaylists.collectAsStateWithLifecycle()
     val homeShelves by viewModel.homeShelves.collectAsStateWithLifecycle()
+    val topArtists by viewModel.topArtists.collectAsStateWithLifecycle()
     val homeShelvesLoading by viewModel.homeShelvesLoading.collectAsStateWithLifecycle()
     val remote = elsewhere?.takeIf { elsewhereActive }
     val showConnectedDevice by (context.applicationContext as dev.yashksp.riff.RiffApplication)
@@ -969,6 +973,9 @@ fun RiffApp(
         (context.applicationContext as dev.yashksp.riff.RiffApplication).preferences
     }
 
+    val localProfile by preferences.localProfile.collectAsStateWithLifecycle()
+    val pixelSnowEnabled by preferences.pixelSnowEnabled.collectAsStateWithLifecycle()
+    val jellyAnimationsEnabled by preferences.jellyAnimationsEnabled.collectAsStateWithLifecycle()
     val backend by preferences.backend.collectAsStateWithLifecycle()
     val youtubeHome by viewModel.youtubeHome.collectAsStateWithLifecycle()
     val sourceRadio by viewModel.sourceRadio.collectAsStateWithLifecycle()
@@ -1484,6 +1491,9 @@ fun RiffApp(
         ) {
             Box(Modifier.fillMaxSize()) {
                 val navController = rememberNavController()
+                val initialDestination = remember(preferences) {
+                    if (preferences.onboarded.value) Routes.HOME else Routes.WELCOME
+                }
                 // The settings, for the headings of the main tabs; see tabAccount.
                 androidx.compose.runtime.SideEffect {
                     openSettings.value = {
@@ -1610,7 +1620,8 @@ fun RiffApp(
                 // Settings is not a place you listen from: it is a full page of
                 // its own, and the tab bar and the now-playing bar step out of
                 // the way for it instead of floating over a form.
-                val chromeHidden = route == Routes.SETTINGS
+                val chromeHidden = route == Routes.SETTINGS || route == Routes.ADVANCED_SETTINGS ||
+                    route == Routes.WELCOME || route == Routes.PROFILE_ONBOARDING
                 val chrome by animateFloatAsState(
                     if (chromeHidden) 0f else 1f,
                     tween(riffMotionDuration(220)),
@@ -1731,7 +1742,7 @@ fun RiffApp(
                     ) {
                     NavHost(
                         navController,
-                        startDestination = Routes.HOME,
+                        startDestination = initialDestination,
                         // Two different movements, because there are two
                         // different kinds of navigation here. Opening a page is
                         // a push: it comes in from the edge and the page under
@@ -1772,6 +1783,35 @@ fun RiffApp(
                             }
                         },
                     ) {
+                        composable(Routes.WELCOME) {
+                            dev.yashksp.riff.ui.onboarding.WelcomeScreen(
+                                onGetStarted = {
+                                    navController.navigate(Routes.PROFILE_ONBOARDING) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                            )
+                        }
+                        composable(Routes.PROFILE_ONBOARDING) {
+                            dev.yashksp.riff.ui.onboarding.ProfileDetailsScreen(
+                                onBack = { navController.popBackStack() },
+                                onComplete = { name, phone ->
+                                    preferences.saveLocalProfile(
+                                        dev.yashksp.riff.data.PreferencesStore.LocalProfile(
+                                            name = name,
+                                            phone = phone,
+                                            email = preferences.localProfile.value.email,
+                                            photoUri = preferences.localProfile.value.photoUri,
+                                        ),
+                                    )
+                                    viewModel.setOnboarded(true)
+                                    navController.navigate(Routes.HOME) {
+                                        popUpTo(Routes.WELCOME) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                },
+                            )
+                        }
                         composable(Routes.HOME) {
                             LaunchedEffect(Unit) {
                                 viewModel.loadBrowse()
@@ -1779,6 +1819,8 @@ fun RiffApp(
                             HomeScreen(
                                 state = state,
                                 contentPadding = listPadding,
+                                localProfile = localProfile,
+                                pixelSnowEnabled = pixelSnowEnabled,
                                 onRetry = { viewModel.retryFailed() },
                                 onGoOffline = viewModel::goOffline,
                                 onLogOut = viewModel::logOut,
@@ -1792,6 +1834,14 @@ fun RiffApp(
                                     onPlay(tracks, index, null, false, label, 0L)
                                 },
                                 feed = feed,
+                                topArtists = topArtists,
+                                onArtistClick = { artist ->
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Navigating to Artist: ${artist.name}",
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
                                 onOpenItem = { item ->
                                     viewModel.openContext(item.uri, item.title, item.artworkUrl)
                                     if (navController.currentDestination?.route != Routes.PLAYLIST) {
@@ -2111,6 +2161,19 @@ fun RiffApp(
                         }
 
                         composable(Routes.SETTINGS) {
+                            dev.yashksp.riff.ui.settings.CompleteSettingsScreen(
+                                jellyAnimationsEnabled = jellyAnimationsEnabled,
+                                onJellyAnimationsChange = preferences::setJellyAnimationsEnabled,
+                                onBack = { navController.popBackStack() },
+                                onOpenAdvancedSettings = {
+                                    navController.navigate(Routes.ADVANCED_SETTINGS) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                            )
+                        }
+
+                        composable(Routes.ADVANCED_SETTINGS) {
                             SettingsScreen(
                                 state = state,
                                 webApi = webApi,

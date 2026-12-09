@@ -23,6 +23,7 @@ plugins {
  * Bungee built once instead of twice.
  */
 val allAbis = (findProperty("riff.allAbis") as String?)?.toBoolean() == true
+val universalApkRequested = (findProperty("riff.universalApk") as String?)?.toBoolean() == true
 val nativeAbis = if (allAbis) listOf("arm64-v8a", "armeabi-v7a") else listOf("arm64-v8a")
 
 /** NDK used for both AGP and the Cargo cross-build; keep the two in step. */
@@ -76,8 +77,8 @@ android {
         minSdk = 26
         // soloist-android spike: 28 lets the app execute what it downloads.
         targetSdk = 35
-        versionCode = 101
-        versionName = "2.12.25"
+        versionCode = 102
+        versionName = "2.12.26"
         buildConfigField("String", "UPDATE_FEED", "\"${riffUpdateFeed}\"")
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")
@@ -99,7 +100,7 @@ android {
             isEnable = true
             reset()
             include(*nativeAbis.toTypedArray())
-            isUniversalApk = allAbis
+            isUniversalApk = allAbis || universalApkRequested
         }
     }
 

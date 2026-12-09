@@ -201,6 +201,7 @@ fun SettingsScreen(
      */
     val spotifyActive by app.preferences.backend.collectAsStateWithLifecycle()
     val showSpotify = spotifyActive == BackendId.SPOTIFY
+    val pixelSnowEnabled by app.preferences.pixelSnowEnabled.collectAsStateWithLifecycle()
     // Spotify through the official SDK, which mixes its own audio: none of the
     // engine's crossfade, bitrate, effects or downloads reach it.
     val sdkPlayback by dev.yashksp.riff.playback.websdk.WebSdkRecovery.inUse.collectAsStateWithLifecycle()
@@ -351,6 +352,9 @@ fun SettingsScreen(
                     bottom = contentPadding.calculateBottomPadding() + 20.dp,
                 ),
             ) {
+                item("squish-switch-preview") {
+                    SquishSwitchSettingsPreview()
+                }
                 val groups = listOf(
                     "Account" to listOfNotNull(SettingsPage.Profile, SettingsPage.Account.takeIf { showSpotify }, SettingsPage.ListeningStats),
                     "App" to listOf(SettingsPage.Playback, SettingsPage.Equalizer, SettingsPage.Downloads, SettingsPage.Notifications, SettingsPage.Updates, SettingsPage.About),
@@ -377,6 +381,15 @@ fun SettingsScreen(
                             pages.forEachIndexed { index, page ->
                                 if (index > 0) RowDivider()
                                 PageTile(page, Modifier.fillMaxWidth()) { goTo(page) }
+                            }
+                            if (label == "Appearance") {
+                                RowDivider()
+                                DownloadSwitch(
+                                    label = "Pixel Snow Effect",
+                                    checked = pixelSnowEnabled,
+                                    backdrop = backdrop,
+                                    onChange = app.preferences::setPixelSnowEnabled,
+                                )
                             }
                         }
                     }

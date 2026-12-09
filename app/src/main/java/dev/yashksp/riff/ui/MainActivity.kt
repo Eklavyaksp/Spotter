@@ -2,6 +2,7 @@ package dev.yashksp.riff.ui
 
 import android.content.ComponentName
 import android.os.Bundle
+import androidx.compose.animation.Crossfade
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.Lifecycle
@@ -12,6 +13,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.media3.common.MediaItem
@@ -95,14 +98,21 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             dev.yashksp.riff.ui.theme.ChosenTheme {
-                RiffApp(
-                    player = controller,
-                    onPlay = ::play,
-                    onEnqueue = ::enqueue,
-                    onEnqueueAll = ::enqueueAll,
-                    openPlayer = openPlayer,
-                    link = link,
-                )
+                var splashFinished by rememberSaveable { mutableStateOf(false) }
+                Crossfade(targetState = splashFinished, label = "splash_to_app") { ready ->
+                    if (ready) {
+                        RiffApp(
+                            player = controller,
+                            onPlay = ::play,
+                            onEnqueue = ::enqueue,
+                            onEnqueueAll = ::enqueueAll,
+                            openPlayer = openPlayer,
+                            link = link,
+                        )
+                    } else {
+                        SplashScreen(onTimeout = { splashFinished = true })
+                    }
+                }
             }
         }
     }

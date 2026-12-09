@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.animateColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.darkColorScheme
@@ -23,12 +22,11 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import dev.yashksp.riff.ui.theme.EditorialColors
+import dev.yashksp.riff.ui.theme.editorialTypography
 
 /**
  * Glass over the album art.
@@ -65,8 +63,8 @@ import androidx.core.view.WindowCompat
  * of luminance. Everything keyed on it would have called the dark theme light.
  */
 val LocalLightTheme = staticCompositionLocalOf { false }
-val LocalAppearanceGround = staticCompositionLocalOf { Color(0xFF160A12) }
-val LocalAppearanceInk = staticCompositionLocalOf { Color(0xFFF7F8FA) }
+val LocalAppearanceGround = staticCompositionLocalOf { EditorialColors.DarkBackground }
+val LocalAppearanceInk = staticCompositionLocalOf { EditorialColors.PrimaryTextDark }
 
 private data class ThemeTarget(val dark: Boolean)
 
@@ -98,15 +96,17 @@ fun RiffTheme(
         transitionSpec = { tween(durationMillis = riffMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceAccent",
     ) { target ->
-        if (target.dark) Color(0xFFE0182D).liftFor(DarkBase) else Color(0xFF168A4A).deepenFor(LightBase)
+        if (target.dark) EditorialColors.DarkAccent.liftFor(DarkBase)
+        else EditorialColors.LightAccent.deepenFor(LightBase)
     }
     val pageBackground by themeTransition.animateColor(
         transitionSpec = { tween(durationMillis = riffMotionDuration(320), easing = FastOutSlowInEasing) },
         label = "appearanceBackground",
     ) { target ->
-        if (target.dark) Color(0xFF100609) else Color(0xFFF4FFF7)
+        if (target.dark) EditorialColors.DarkBackground else EditorialColors.LightBackground
     }
     val appearanceInk = if (useDarkTheme) DarkInk else LightInk
+    val secondaryInk = if (useDarkTheme) EditorialColors.SecondaryText else Color(0xFF666666)
     val onAccent = inkOn(animatedAccent)
 
     // Keyed on the accent: rebuilding a ColorScheme allocates dozens of colours
@@ -127,7 +127,7 @@ fun RiffTheme(
                 onPrimary = onAccent,
                 primaryContainer = film,
                 onPrimaryContainer = ink,
-                secondary = ink.copy(alpha = 0.66f),
+                secondary = secondaryInk,
                 // See the note above: the backdrop shows through this.
                 background = pageBackground,
                 onBackground = appearanceInk,
@@ -137,7 +137,7 @@ fun RiffTheme(
                 surface = film,
                 onSurface = appearanceInk,
                 surfaceVariant = filmStrong,
-                onSurfaceVariant = appearanceInk.copy(alpha = 0.66f),
+                onSurfaceVariant = secondaryInk,
                 outlineVariant = Color.White.copy(alpha = 0.16f),
             )
         } else {
@@ -146,13 +146,13 @@ fun RiffTheme(
                 onPrimary = onAccent,
                 primaryContainer = film,
                 onPrimaryContainer = ink,
-                secondary = ink.copy(alpha = 0.66f),
+                secondary = secondaryInk,
                 background = pageBackground,
                 onBackground = appearanceInk,
                 surface = film,
                 onSurface = appearanceInk,
                 surfaceVariant = filmStrong,
-                onSurfaceVariant = appearanceInk.copy(alpha = 0.66f),
+                onSurfaceVariant = secondaryInk,
                 outlineVariant = Color.Black.copy(alpha = 0.14f),
             )
         }
@@ -201,8 +201,8 @@ fun RiffTheme(
     }
 }
 
-private val DarkBase = Color(0xFF0D0E11)
-private val LightBase = Color(0xFFF4FFF7)
+private val DarkBase = EditorialColors.DarkBackground
+private val LightBase = EditorialColors.LightBackground
 
 /**
  * The film every glass surface is tinted with.
@@ -219,8 +219,8 @@ private val LightFilm = Color.White.copy(alpha = 0.92f)
 private val LightFilmStrong = Color.White.copy(alpha = 0.98f)
 
 /** Text and icons, on whichever side of the page they have to be read from. */
-private val DarkInk = Color(0xFFF7F8FA)
-private val LightInk = Color(0xFF15161A)
+private val DarkInk = EditorialColors.PrimaryTextDark
+private val LightInk = EditorialColors.PrimaryTextLight
 
 /**
  * The colour text and icons are drawn in.
@@ -301,37 +301,15 @@ fun Modifier.softShadow(
  * against small wide-tracked labels. The contrast between the two is what makes
  * a screen read as designed instead of as a list of controls.
  */
-private fun spotTypography(family: FontFamily, tracking: Float, boldFace: Boolean = false) = Typography(
-    displayLarge = TextStyle(
-        fontFamily = family,
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-1.2 * tracking).sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = family,
-        fontSize = 27.sp,
-        lineHeight = 31.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.8 * tracking).sp,
-    ),
-    titleLarge = TextStyle(fontFamily = family, fontSize = 19.sp, fontWeight = if (boldFace) FontWeight.Bold else FontWeight.SemiBold, letterSpacing = (-0.3 * tracking).sp),
-    titleMedium = TextStyle(fontFamily = family, fontSize = 15.5.sp, fontWeight = if (boldFace) FontWeight.SemiBold else FontWeight.Medium, letterSpacing = (-0.1 * tracking).sp),
-    bodyMedium = TextStyle(fontFamily = family, fontSize = 13.5.sp, fontWeight = if (boldFace) FontWeight.Medium else FontWeight.Normal),
-    bodySmall = TextStyle(fontFamily = family, fontSize = 12.sp, fontWeight = if (boldFace) FontWeight.Medium else FontWeight.Normal),
-    labelLarge = TextStyle(fontFamily = family, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp),
-)
-
-private val SpotTypography = spotTypography(Inter, tracking = 1f)
+private val SpotTypography = editorialTypography(Inter)
 
 /**
  * The same scale in the phone's own face. Tracked half as tight: the negative
  * spacing was set for Inter's shapes, and on a wider system face it crowded
  * the letters of a large title together.
  */
-private val SystemTypography = spotTypography(FontFamily.Default, tracking = 0.5f)
-private val BoldTypography = spotTypography(FontFamily.SansSerif, tracking = 0.2f, boldFace = true)
+private val SystemTypography = editorialTypography(FontFamily.Default)
+private val BoldTypography = editorialTypography(FontFamily.SansSerif, boldBody = true)
 
 /**
  * The listener's light or dark, over the phone's; see PreferencesStore.themeMode.

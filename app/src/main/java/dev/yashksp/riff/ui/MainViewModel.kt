@@ -29,6 +29,7 @@ import dev.yashksp.riff.data.ContextCacheStore
 import dev.yashksp.riff.data.GatewayPage
 import dev.yashksp.riff.data.LocalLibrary
 import dev.yashksp.riff.data.SearchItem
+import dev.yashksp.riff.data.TopArtist
 import dev.yashksp.riff.data.TransferRequestDto
 import dev.yashksp.riff.data.SearchResults
 import dev.yashksp.riff.data.toCatalogTrack
@@ -296,6 +297,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         },
     )
     val state: StateFlow<UiState> = _state.asStateFlow()
+
+    /** Local starter picks shown until the catalogue returns listener-specific artists. */
+    val topArtists: StateFlow<List<TopArtist>> = MutableStateFlow(
+        listOf(
+            TopArtist("starter-arijit", "Arijit Singh", "45M Monthly Listeners", "https://picsum.photos/id/10/640/640"),
+            TopArtist("starter-taylor", "Taylor Swift", "90M Monthly Listeners", "https://picsum.photos/id/1011/640/640"),
+            TopArtist("starter-weeknd", "The Weeknd", "105M Monthly Listeners", "https://picsum.photos/id/1018/640/640"),
+            TopArtist("starter-pritam", "Pritam", "30M Monthly Listeners", "https://picsum.photos/id/1015/640/640"),
+            TopArtist("starter-coldplay", "Coldplay", "70M Monthly Listeners", "https://picsum.photos/id/1039/640/640"),
+        ),
+    )
 
     /**
      * The home feed's catalogue sections.

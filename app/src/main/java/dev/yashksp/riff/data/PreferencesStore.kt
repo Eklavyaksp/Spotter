@@ -106,6 +106,26 @@ class PreferencesStore(context: Context) {
         prefs.edit().putBoolean(KEY_CANVAS, value).apply()
     }
 
+    private val _pixelSnowEnabled = MutableStateFlow(prefs.getBoolean(KEY_PIXEL_SNOW, true))
+
+    /** Whether the Home screen draws its optional pixel-snow background. */
+    val pixelSnowEnabled: StateFlow<Boolean> = _pixelSnowEnabled.asStateFlow()
+
+    fun setPixelSnowEnabled(value: Boolean) {
+        _pixelSnowEnabled.value = value
+        prefs.edit().putBoolean(KEY_PIXEL_SNOW, value).apply()
+    }
+
+    private val _jellyAnimationsEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_JELLY_ANIMATIONS, true),
+    )
+    val jellyAnimationsEnabled: StateFlow<Boolean> = _jellyAnimationsEnabled.asStateFlow()
+
+    fun setJellyAnimationsEnabled(value: Boolean) {
+        _jellyAnimationsEnabled.value = value
+        prefs.edit().putBoolean(KEY_JELLY_ANIMATIONS, value).apply()
+    }
+
     private val _spicyLyricsKey = MutableStateFlow(prefs.getString(KEY_SPICY_LYRICS, null).orEmpty())
 
     /** The listener's own Spicy Lyrics key; blank leaves that source out. */
@@ -576,6 +596,8 @@ class PreferencesStore(context: Context) {
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_CANVAS = "canvas_enabled"
+        const val KEY_PIXEL_SNOW = "pixel_snow_enabled"
+        const val KEY_JELLY_ANIMATIONS = "jelly_animations_enabled"
         const val KEY_COVER_SOURCE = "animated_cover_source"
         const val KEY_SYSTEM_FONT = "system_font"
         const val KEY_BOLD_FONT = "bold_font"

@@ -78,6 +78,7 @@ import dev.yashksp.riff.R
 import dev.yashksp.riff.data.CatalogPlaylist
 import dev.yashksp.riff.data.CatalogTrack
 import dev.yashksp.riff.data.SearchItem
+import dev.yashksp.riff.data.TopArtist
 import dev.yashksp.riff.data.sortedByRecentlyOpened
 import dev.yashksp.riff.ui.MainViewModel
 import dev.yashksp.riff.ui.components.AppGlyph
@@ -93,6 +94,7 @@ import dev.yashksp.riff.ui.theme.Ink
 import dev.yashksp.riff.ui.theme.InkDim
 import dev.yashksp.riff.ui.theme.riffMotionDuration
 import dev.yashksp.riff.ui.theme.softShadow
+import dev.yashksp.riff.ui.fx.PixelSnowBackground
 import java.util.Calendar
 
 /**
@@ -139,6 +141,8 @@ private enum class Feed(@StringRes val label: Int, val chip: dev.yashksp.riff.da
 fun HomeScreen(
     state: MainViewModel.UiState,
     contentPadding: PaddingValues,
+    localProfile: dev.yashksp.riff.data.PreferencesStore.LocalProfile =
+        dev.yashksp.riff.data.PreferencesStore.LocalProfile(),
     onRetry: () -> Unit,
     /** Off the network by choice, from the wait; see ConnectingState. */
     onGoOffline: () -> Unit = {},
@@ -158,6 +162,8 @@ fun HomeScreen(
     onOpenFriends: () -> Unit = {},
     /** The layer the glass on this page refracts; see the note in RiffApp. */
     backdrop: Backdrop,
+    /** Persisted appearance choice; false removes the animation from composition. */
+    pixelSnowEnabled: Boolean = true,
     /**
      * True when the active source is YouTube Music.
      *
@@ -198,7 +204,17 @@ fun HomeScreen(
     onWantWrapped: () -> Unit = {},
     /** An episode tile: played, not opened. */
     onPlayEpisode: (CatalogPlaylist, String) -> Unit = { _, _ -> },
+    topArtists: List<TopArtist> = emptyList(),
+    onArtistClick: (TopArtist) -> Unit = {},
 ) {
+    // Emit first so all Home content, including the anonymous-source variant,
+    // draws above the snow layer.
+    PixelSnowBackground(
+        isSnowEnabled = pixelSnowEnabled,
+        modifier = Modifier.fillMaxSize(),
+        density = 200,
+    )
+
     if (youtubeMode) {
         YouTubeHome(
             contentPadding = contentPadding,
@@ -207,7 +223,8 @@ fun HomeScreen(
             // Nobody's name while signed out: the library's answer outlived a
             // sign-out, and the header went on naming an account the app was
             // no longer in.
-            accountName = (state as? MainViewModel.UiState.Ready)?.displayName.orEmpty(),
+            accountName = (state as? MainViewModel.UiState.Ready)?.displayName
+                ?.takeIf(String::isNotBlank) ?: localProfile.name,
             backdrop = backdrop,
             onPlayRecent = onPlayRecent,
             onPlayTrending = onPlayTrending,
@@ -349,7 +366,7 @@ fun HomeScreen(
 
             Column(Modifier.fillMaxSize()) {
                 Header(
-                    name = state.displayName,
+                    name = state.displayName.takeIf(String::isNotBlank) ?: localProfile.name,
                     avatarUrl = state.avatarUrl,
                     service = R.string.backend_spotify,
                     serviceIcon = PhosphorIcons.Regular.SpotifyLogo,
@@ -420,6 +437,22 @@ fun HomeScreen(
                 val showLibrary = showOwn
                 val showForYou = showOwn
                 val filter = current
+                // Prefer the account's catalogue artists; keep the starter
+                // list visible while that feed is empty or unavailable.
+                val carouselArtists = remember(feed.topArtists, topArtists) {
+                    if (feed.topArtists.isNotEmpty()) {
+                        feed.topArtists.take(FEED_SIZE).map { artist ->
+                            TopArtist(
+                                id = artist.uri,
+                                name = artist.title,
+                                listeners = artist.subtitle,
+                                imageUrl = artist.artworkUrl.orEmpty(),
+                            )
+                        }
+                    } else {
+                        topArtists
+                    }
+                }
 
                 LazyColumn(
                     Modifier
@@ -628,27 +661,22 @@ fun HomeScreen(
                     }
                 }
 
-                // Artist portraits close the feed, after songs and mixes, so
-                // the people behind the music are the last shelf on the page.
-                if (showArtists && feed.topArtists.isEmpty() && feed.loading) {
-                    item(contentType = "skeleton") {
-                        SkeletonSection(tileWidth = 110.dp, tileHeight = 110.dp, round = true)
+                if (filter == Feed.ALL && carouselArtists.isNotEmpty()) {
+                    item(contentType = "top-artists-heading") {
+                        Text(
+                            text = "Top Artists of the Month",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Ink,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
+                        )
                     }
-                }
-                if (showArtists && feed.topArtists.isNotEmpty()) {
-                    item(contentType = Feed.ARTISTS.name) {
-                        Heading(stringResource(R.string.listening_artists))
-                    }
-                    item(contentType = Feed.ARTISTS.name) {
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 20.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.padding(top = 12.dp),
-                        ) {
-                            items(feed.topArtists.take(FEED_SIZE), key = { it.uri }) { artist ->
-                                ArtistTile(artist) { onOpenItem(artist) }
-                            }
-                        }
+                    item(contentType = "top-artists-carousel") {
+                        TopArtistsCarousel(
+                            items = carouselArtists,
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            onArtistClick = onArtistClick,
+                        )
                     }
                 }
 
