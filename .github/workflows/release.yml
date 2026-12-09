@@ -22,11 +22,11 @@ jobs:
       # Guest builds use Android's debug signing key. They are installed as a
       # separate package and must not be published as in-app updates.
       - name: Build guest APKs
-        run: ./gradlew :app:assembleDev -Psquare.allAbis=true -Pspotters.updateFeed= --stacktrace
+        run: ./gradlew :app:assembleDev -Priff.allAbis=true -Priff.updateFeed= --stacktrace
 
       - uses: actions/upload-artifact@v7
         with:
-          name: spotter-guest-${{ github.sha }}
+          name: riff-guest-${{ github.sha }}
           path: app/build/outputs/apk/dev/*.apk
           retention-days: 14
           if-no-files-found: error

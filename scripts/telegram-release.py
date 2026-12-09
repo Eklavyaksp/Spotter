@@ -1,4 +1,4 @@
-"""Send a published Square release to its announcement channel and forum topic."""
+"""Send a published Riff release to its announcement channel and forum topic."""
 import json
 import os
 import re
@@ -89,7 +89,7 @@ def formatted_markdown(markdown):
 def messages(release):
     title = release.get('name') or release['tag_name']
     text, entities = formatted_markdown(
-        f"# Square {title}\n\n[View release on GitHub]({release['html_url']})\n\n"
+        f"# Riff {title}\n\n[View release on GitHub]({release['html_url']})\n\n"
         + (release.get('body') or 'Release notes are available on GitHub.'))
     chunks = []
     start_units = 0
@@ -122,7 +122,7 @@ def apks(release):
     version = release["tag_name"].removeprefix("v")
     result = []
     for abi in ABIS:
-        name = f"square-{version}-{abi}.apk"
+        name = f"riff-{version}-{abi}.apk"
         found = [a for a in release.get("assets", []) if a["name"] == name]
         if len(found) != 1 or found[0].get("state") != "uploaded":
             raise ValueError(f"Missing uploaded APK: {name}")
@@ -170,7 +170,7 @@ def main():
         raise ValueError("Only published releases can be announced")
     assets = apks(release)
     notes = messages(release)
-    channel = os.environ.get("TELEGRAM_CHANNEL", "@SquareAppOfficial")
+    channel = os.environ.get("TELEGRAM_CHANNEL", "@RiffAppOfficial")
     group = os.environ.get("TELEGRAM_GROUP", "-1003964165935")
     thread = os.environ.get("TELEGRAM_THREAD_ID", "")
     destinations = [{"chat_id": channel}, {"chat_id": group}]

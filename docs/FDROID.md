@@ -13,8 +13,8 @@ reproducibility check. Docker and fdroidserver are not installed on this host.
 ## Listing
 
 English listing assets are in `fastlane/metadata/android/en-US`. The current
-release is 2.4.5, versionCode 46. Screenshots and icon are copied from the
-existing documentation. Donation URL: https://ko-fi.com/lelonio.
+originally prepared for 2.4.5 (versionCode 46). Screenshots and icon are copied from the
+existing documentation.
 
 ## Review questions
 
@@ -55,6 +55,6 @@ existing documentation. Donation URL: https://ko-fi.com/lelonio.
 - https://f-droid.org/docs/Anti-Features/
 
 After the review questions and build checks are resolved, submit a merge
-request to fdroid/fdroiddata with `metadata/dev.lelonio.square.yml` and the
+request to fdroid/fdroiddata with `metadata/dev.yashksp.riff.yml` and the
 verified build instructions. Upstream metadata must be present in the chosen
 release tag; the existing v2.4.5 tag predates these listing files.

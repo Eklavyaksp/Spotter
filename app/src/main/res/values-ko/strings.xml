@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Spotter</string>
+    <string name="app_name">Riff</string>
     <string name="back">뒤로</string>
     <string name="close">닫기</string>
     <string name="skip">건너뛰기</string>
@@ -230,7 +230,7 @@
     <string name="onboarding_open_dashboard">대시보드 열기</string>
     <string name="onboarding_step_login">같은 Spotify 계정으로 로그인하세요.</string>
     <string name="onboarding_step_create">오른쪽 위에서 «Create app»을 누르세요.</string>
-    <string name="onboarding_step_names">App name과 App description: 아무거나 괜찮습니다. 예: Spotters. Website: 비워 두세요.</string>
+    <string name="onboarding_step_names">App name과 App description: 아무거나 괜찮습니다. 예: Riff. Website: 비워 두세요.</string>
     <string name="onboarding_step_redirect">Redirect URI: 아래 줄을 붙여넣고 «Add»를 누르세요. 입력란 아래 목록에 나타나는지 확인하세요. 나타나지 않으면 저장되지 않은 것입니다.</string>
     <string name="onboarding_step_api">«Which API/SDKs are you planning to use?» 아래에서 Web API를 체크하세요.</string>
     <string name="onboarding_step_terms">약관에 동의하고 «Save»를 누르세요.</string>
@@ -412,7 +412,7 @@
     <string name="remove_download">다운로드 삭제</string>
     <string name="cancel_download">다운로드 취소</string>
     <string name="playback_refused">지금은 Spotify가 곡 재생을 허용하지 않습니다. 몇 분 후 다시 시도하세요. 계속 발생하면 로그아웃 후 다시 로그인하세요.</string>
-    <string name="playback_refused_account">Spotify는 이 계정이 Spotters 같은 앱에서 곡을 재생하는 것을 허용하지 않습니다. 앱에서 해결할 수 있는 문제가 아니며, 다른 Premium 계정은 작동할 수 있습니다.</string>
+    <string name="playback_refused_account">Spotify는 이 계정이 Riff 같은 앱에서 곡을 재생하는 것을 허용하지 않습니다. 앱에서 해결할 수 있는 문제가 아니며, 다른 Premium 계정은 작동할 수 있습니다.</string>
     <string name="downloaded">다운로드됨</string>
     <string name="local_file">로컬 파일</string>
     <string name="downloading">다운로드 중</string>
@@ -588,7 +588,7 @@
     <string name="recap_partial_youtube">Square에서 재생한 곡과, Square가 열려 있는 동안의 YouTube Music 기록이 포함됩니다. 다른 앱과 기기의 재생은 근사치입니다. YouTube는 시간 없이 날짜만 알려줍니다.</string>
     <string name="widget_description">지금 재생 중인 곡, 컨트롤, 최근 플레이리스트</string>
     <string name="widget_nothing_playing">재생 중인 곡 없음</string>
-    <string name="widget_open_app">Spotters 열기</string>
+    <string name="widget_open_app">Riff 열기</string>
     <string name="animated_cover_source">소스</string>
     <string name="animated_cover_spotify">Spotify (Canvas)</string>
     <string name="animated_cover_apple">Apple Music</string>
@@ -627,7 +627,7 @@
     <string name="lyrics_uploaded_by">업로드</string>
     <string name="lyrics_made_by">제작</string>
     <string name="spicy_lyrics_title">Spicy Lyrics</string>
-    <string name="spicy_lyrics_note">선택 사항입니다. 내 키가 있으면 Spicy Lyrics에서도 가사를 가져오며, 음절 단위로 동기화된 경우가 많습니다. 키는 Spicy Lyrics의 Spotters 페이지에서 받을 수 있습니다.</string>
+    <string name="spicy_lyrics_note">선택 사항입니다. 내 키가 있으면 Spicy Lyrics에서도 가사를 가져오며, 음절 단위로 동기화된 경우가 많습니다. 키는 Spicy Lyrics의 Riff 페이지에서 받을 수 있습니다.</string>
     <string name="spicy_lyrics_key">Spicy Lyrics 키</string>
     <string name="spicy_lyrics_get_key">키 받기</string>
     <string name="spicy_lyrics_remove">키 삭제</string>

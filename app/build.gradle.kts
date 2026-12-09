@@ -17,12 +17,12 @@ plugins {
  */
 /**
  * Every ABI a release ships, with a universal APK besides, only when asked:
- * `-Psquare.allAbis=true`, which both GitHub workflows pass (release and the
+ * `-Priff.allAbis=true`, which both GitHub workflows pass (release and the
  * build on every push), so GitHub always makes all three APKs. A build here is
  * arm64 alone, which is every phone this is run on, and the Rust engine and
  * Bungee built once instead of twice.
  */
-val allAbis = (findProperty("square.allAbis") as String?)?.toBoolean() == true
+val allAbis = (findProperty("riff.allAbis") as String?)?.toBoolean() == true
 val nativeAbis = if (allAbis) listOf("arm64-v8a", "armeabi-v7a") else listOf("arm64-v8a")
 
 /** NDK used for both AGP and the Cargo cross-build; keep the two in step. */
@@ -49,26 +49,26 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
-// Public feed used by installed builds. Override with -Pspotters.updateFeed=
+// Public feed used by installed builds. Override with -Priff.updateFeed=
 // when producing a private/internal build that should not check this repo.
-val spottersUpdateFeed = providers.gradleProperty("spotters.updateFeed")
+val riffUpdateFeed = providers.gradleProperty("riff.updateFeed")
     .orElse("https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/update.json")
     .get()
-require(spottersUpdateFeed.isEmpty() ||
-    URI(spottersUpdateFeed).let { it.scheme == "https" && it.host != null && it.userInfo == null }) {
-    "spotters.updateFeed must be an HTTPS URL"
+require(riffUpdateFeed.isEmpty() ||
+    URI(riffUpdateFeed).let { it.scheme == "https" && it.host != null && it.userInfo == null }) {
+    "riff.updateFeed must be an HTTPS URL"
 }
 
-val spottersNativeLibs = providers.gradleProperty("spotters.nativeLibs").orNull
+val riffNativeLibs = providers.gradleProperty("riff.nativeLibs").orNull
 
 android {
-    namespace = "dev.lelonio.square"
+    namespace = "dev.yashksp.riff"
     compileSdk = 37
     compileSdkMinor = 0
     buildToolsVersion = "36.0.0"
     // Prebuilt native libraries don't need an installed NDK. Requiring one
-    // here made `spotters.nativeLibs` builds fail on machines with no NDK.
-    if (spottersNativeLibs == null) ndkVersion = ndkVersionForCargo
+    // here made `riff.nativeLibs` builds fail on machines with no NDK.
+    if (riffNativeLibs == null) ndkVersion = ndkVersionForCargo
 
     defaultConfig {
         applicationId = "dev.yashksp.spotter"
@@ -76,9 +76,9 @@ android {
         minSdk = 26
         // soloist-android spike: 28 lets the app execute what it downloads.
         targetSdk = 35
-        versionCode = 98
-        versionName = "2.12.22"
-        buildConfigField("String", "UPDATE_FEED", "\"${spottersUpdateFeed}\"")
+        versionCode = 99
+        versionName = "2.12.23"
+        buildConfigField("String", "UPDATE_FEED", "\"${riffUpdateFeed}\"")
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")
 
@@ -161,7 +161,7 @@ android {
             // only view there is of a page that came back in the wrong shape.
             buildConfigField("boolean", "VERBOSE_LOG", "true")
             // The glass's switches from adb, to measure one against the other
-            // without a build each: see SquareApplication.
+            // without a build each: see RiffApplication.
             buildConfigField("boolean", "GLASS_FLAGS", "true")
             // The real key when there is one: a build signed with a different
             // key than the copy already on the phone cannot replace it, and
@@ -194,13 +194,13 @@ android {
 
     buildFeatures {
         compose = true
-        // Off by default since AGP 8; SquareApplication reads BuildConfig.DEBUG.
+        // Off by default since AGP 8; RiffApplication reads BuildConfig.DEBUG.
         buildConfig = true
     }
 
     // Bungee and its JNI wrapper. The Rust core is not built here — it is
     // cross-compiled by the cargoBuild task and dropped into jniLibs.
-    if (spottersNativeLibs == null) externalNativeBuild {
+    if (riffNativeLibs == null) externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
         }
@@ -212,12 +212,12 @@ android {
     // API 29+ may execute and map code from. See soloist/README.md.
     sourceSets["main"].jniLibs.srcDirs("src/main/jniLibs", "src/soloist/jniLibs")
 
-    spottersNativeLibs?.let { sourceSets["main"].jniLibs.setSrcDirs(listOf(it)) }
+    riffNativeLibs?.let { sourceSets["main"].jniLibs.setSrcDirs(listOf(it)) }
 
     packaging {
         // The Rust cdylib is already stripped by the release profile; letting
         // Gradle re-strip it with the wrong tool breaks the arm64 build.
-        jniLibs.keepDebugSymbols += "**/libsquarecore.so"
+        jniLibs.keepDebugSymbols += "**/libriffcore.so"
         // Patched glibc and friends go in byte for byte.
         jniLibs.keepDebugSymbols += "**/libsq*.so"
         // Extracted to the native library dir at install, where Soloist's
@@ -416,7 +416,7 @@ val cargoBuild by tasks.registering(Exec::class) {
 }
 
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
-    .configureEach { if (spottersNativeLibs == null) dependsOn(cargoBuild) }
+    .configureEach { if (riffNativeLibs == null) dependsOn(cargoBuild) }
 
 // CMake reads Bungee's sources at configure time, so the clone has to have
 // happened before any of the native build tasks run.

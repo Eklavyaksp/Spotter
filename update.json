@@ -1,7 +1,7 @@
 {
-  "version": "2.12.22",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.22-arm64.apk",
-  "size": 18977530,
-  "sha256": "b1e440f2df433ced3daa1b8c50b44c4f6ee199cde3a2b4aa87c4054835499c73",
-  "notes": "Adds the red transparent Spotter mark, a red-to-black app backdrop, a square edge-to-edge player/navigation dock, fixes the Settings index, and opens Spotify playlist links directly. Lyrics remain unchanged."
+  "version": "2.12.23",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.23-arm64.apk",
+  "size": 18831325,
+  "sha256": "ce870a84e1cb8203234e58b816bdc091e6f4f9b3218ce464154346a506d2eabe",
+  "notes": "Riff identity and glossy red launcher mark, refined rounded dock and player controls, Settings index cleanup, and a working playlist import path. Existing install data and lyrics are retained."
 }

@@ -1,7 +1,7 @@
-# Spotter Android APK
+# Riff Android APK
 
 Latest ARM64 APK for Android phones.
 
-Version 2.12.21 (code 97). Package: `dev.yashksp.spotter`. This update refreshes the app's dark Spotify-inspired surfaces and mini-player motion. Lyrics screens are unchanged. The update feed is configured in the app.
+Version 2.12.23 (code 99). Android retains the existing package ID (`dev.yashksp.spotter`) so this update can replace the installed app and keep its local data. The in-app name and icon are Riff, under YashKsp branding.
 
-This build uses the same signing key as the prior Spotter APK and can update it in place. If Android reports a signature mismatch, uninstall the old app before installing; uninstalling removes local app data.
+The APK is signed with the same key as the prior build. SHA-256: `ce870a84e1cb8203234e58b816bdc091e6f4f9b3218ce464154346a506d2eabe`.

@@ -1,4 +1,4 @@
-# Baseline Profile for Square
+# Baseline Profile for Riff
 # Pre-compiles critical code ahead of time (AOT) to eliminate JIT pauses,
 # reduce cold-start latency, and maintain 60-120 FPS during initial gestures.
 #
@@ -12,19 +12,19 @@
 # same numbers a warm run gives. These rules ship that head start.
 
 # 1. Preload application and UI classes
-Ldev/lelonio/square/**;
+Ldev/yashksp/riff/**;
 
 # 2. Jetpack Compose UI methods with complete signatures (Composer, bitmask, and return types)
 # Explicit signature with parameters and types ensures the AOT compiler does not silently discard the profile.
-HSPLdev/lelonio/square/ui/**;->*(**Landroidx/compose/runtime/Composer;*)V
-HSPLdev/lelonio/square/ui/**;->*(**Landroidx/compose/runtime/Composer;I)V
-HSPLdev/lelonio/square/ui/**;->*(**Landroidx/compose/runtime/Composer;II)V
-HSPLdev/lelonio/square/ui/**;->*(Landroidx/compose/runtime/Composer;I)V
-HSPLdev/lelonio/square/ui/**;->*(Landroidx/compose/runtime/Composer;II)V
-HSPLdev/lelonio/square/ui/**;->*(**Landroidx/compose/runtime/Composer;*)Lkotlin/Unit;
-HSPLdev/lelonio/square/ui/**;->*(**Landroidx/compose/runtime/Composer;*)**
+HSPLdev/yashksp/riff/ui/**;->*(**Landroidx/compose/runtime/Composer;*)V
+HSPLdev/yashksp/riff/ui/**;->*(**Landroidx/compose/runtime/Composer;I)V
+HSPLdev/yashksp/riff/ui/**;->*(**Landroidx/compose/runtime/Composer;II)V
+HSPLdev/yashksp/riff/ui/**;->*(Landroidx/compose/runtime/Composer;I)V
+HSPLdev/yashksp/riff/ui/**;->*(Landroidx/compose/runtime/Composer;II)V
+HSPLdev/yashksp/riff/ui/**;->*(**Landroidx/compose/runtime/Composer;*)Lkotlin/Unit;
+HSPLdev/yashksp/riff/ui/**;->*(**Landroidx/compose/runtime/Composer;*)**
 
 # 3. Whole UI, playback, and data layers
-HSPLdev/lelonio/square/ui/**;->*(**)**
-HSPLdev/lelonio/square/playback/**;->*(**)**
-HSPLdev/lelonio/square/data/**;->*(**)**
+HSPLdev/yashksp/riff/ui/**;->*(**)**
+HSPLdev/yashksp/riff/playback/**;->*(**)**
+HSPLdev/yashksp/riff/data/**;->*(**)**

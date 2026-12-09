@@ -1,17 +1,16 @@
-# Square — request for packaging
+# Riff — request for packaging
 
-- Application ID: `dev.lelonio.square`
-- Source: https://github.com/Lelonio/Square
-- Releases: https://github.com/Lelonio/Square/releases
-- Issue tracker: https://github.com/Lelonio/Square/issues
+- Application ID: `dev.yashksp.spotter` (kept for update compatibility; source namespace is `dev.yashksp.riff`)
+- Source: https://github.com/Eklavyaksp/Spotter
+- Releases: https://github.com/Eklavyaksp/Spotter/releases
+- Issue tracker: https://github.com/Eklavyaksp/Spotter/issues
 - License: GPL-3.0-or-later, with the lyrics view under AGPL-3.0 as documented
   in the upstream README. Please review the combined-work licensing.
-- Donation: https://ko-fi.com/lelonio
-- Current release: 2.4.5 (versionCode 46)
+- Current release: 2.12.23 (versionCode 99)
 
-I am the upstream author and would like Square included in F-Droid.
-Square is an Android music client for Spotify Premium and YouTube Music with
-Liquid Glass UI, synced lyrics, Spotify Connect, local files, audio effects
+I am the upstream author and would like Riff included in F-Droid.
+Riff is an Android music client for Spotify Premium and YouTube Music with
+dark album-art-first interface, synced lyrics, Spotify Connect, local files, audio effects
 and a sleep timer. It does not require the official Spotify application for
 native playback. Android 8.0 or later is required.
 

@@ -1,5 +1,5 @@
 {
-  "name": "Spotter Android (2 core)",
+  "name": "Riff Android (2 core)",
   "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/rust:1": {

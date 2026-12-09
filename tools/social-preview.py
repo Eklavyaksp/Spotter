@@ -42,7 +42,7 @@ def draw_wordmark(im, x, y, height, color, scale=4):
     Every segment is axis-aligned, so a segment is drawn as its bounding box
     grown by half a stroke on all sides: that gives the square caps at the ends
     of a polyline and fills the right-angle miter at every join, which is what
-    Compose's Stroke(cap=Square, join=Miter) produces.
+    Compose's Stroke(cap=Riff, join=Miter) produces.
     """
     unit = height / BOX * scale
     stroke = unit * 1.15
@@ -91,7 +91,7 @@ mark_width = ADVANCE * len(GLYPHS) * (mark_height / BOX)
 gap = 28
 row = icon_size + gap + mark_width
 x0 = (W - row) / 2
-icon = Image.open("docs/square.png").convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)
+icon = Image.open("docs/riff.png").convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)
 im.paste(icon, (round(x0), 40), icon)
 draw_wordmark(im, x0 + icon_size + gap, 40 + (icon_size - 44 * 1.2) / 2, height=mark_height, color=INK)
 

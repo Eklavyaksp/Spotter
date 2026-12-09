@@ -33,6 +33,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Spotters"
+rootProject.name = "Riff"
 include(":app")
 include(":innertube")

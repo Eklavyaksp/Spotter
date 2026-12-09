@@ -3,7 +3,7 @@
     アプリ内に表示する日本語テキスト。
 -->
 <resources>
-    <string name="app_name">Spotter</string>
+    <string name="app_name">Riff</string>
 
     <!-- Shared -->
     <string name="back">戻る</string>
@@ -253,7 +253,7 @@
     <string name="onboarding_open_dashboard">ダッシュボードを開く</string>
     <string name="onboarding_step_login">同じSpotifyアカウントでログインします。</string>
     <string name="onboarding_step_create">右上の「Create app」をタップします。</string>
-    <string name="onboarding_step_names">App nameとApp descriptionには好きな内容を入力します（例：Spotters）。Websiteは空欄のままにします。</string>
+    <string name="onboarding_step_names">App nameとApp descriptionには好きな内容を入力します（例：Riff）。Websiteは空欄のままにします。</string>
     <string name="onboarding_step_redirect">Redirect URIに下の文字列を貼り付けて「Add」をタップします。入力欄の下の一覧に追加されたことを確認してください。一覧にない場合は保存されていません。</string>
     <string name="onboarding_step_api">「Which API/SDKs are you planning to use?」でWeb APIにチェックを入れます。</string>
     <string name="onboarding_step_terms">利用規約に同意して「Save」をタップします。</string>
@@ -353,7 +353,7 @@
     <string name="settings_group_help_summary">コミュニティ、ディスカッション、問題</string>
     <string name="settings_group_permissions_summary">アプリが Spotify に求めるもの</string>
     <string name="youtube_sign_in_required">この曲は YouTube Music にログインしている場合のみ再生できます</string>
-    <string name="youtube_signed_in_unplayable">YouTube はこの曲をログイン中のアカウントにしか提供せず、Spotters はまだ読み込めません</string>
+    <string name="youtube_signed_in_unplayable">YouTube はこの曲をログイン中のアカウントにしか提供せず、Riff はまだ読み込めません</string>
     <string name="page_app_summary">言語、下部バー、システム、リンク</string>
     <string name="page_downloads">ダウンロードとストレージ</string>
     <string name="storage_cleanup">クリーンアップ</string>
@@ -532,7 +532,7 @@
     <string name="video_unavailable">公式動画を再生できません。この曲に紐づく動画を表示します。</string>
     <string name="added_to_queue">キューに追加しました：%s</string>
     <string name="videos">動画</string>
-    <string name="device_this_app" translatable="false">%1$s (Spotters)</string>
+    <string name="device_this_app" translatable="false">%1$s (Riff)</string>
     <string name="web_playback_on">Spotifyがこのアカウントの通常の再生を許可しないため、Webプレーヤー方式で再生します。この方式ではSpotify Connectとダウンロードを利用できません。</string>
 
     <!-- Official Spotify SDK proof of concept. -->
@@ -676,7 +676,7 @@
     <string name="spotify_dj_talking">話しています</string>
     <string name="link_copied_open_browser">ブラウザを開けませんでした。リンクをコピーしたので、ブラウザに貼り付けてください。</string>
     <string name="youtube_signing_in">ログインしています…</string>
-    <string name="youtube_sign_in_private">パスワードは Google にのみ送られます。Spotters は Google から返されたセッションだけを保存します。</string>
+    <string name="youtube_sign_in_private">パスワードは Google にのみ送られます。Riff は Google から返されたセッションだけを保存します。</string>
     <string name="equalizer">イコライザー</string>
     <string name="page_equalizer_summary">ヘッドホンごとのカーブ</string>
     <string name="eq_speaker">本体スピーカー</string>
@@ -693,7 +693,7 @@
     <string name="eq_save_preset">プリセットとして保存</string>
     <string name="eq_reset">リセット</string>
     <string name="eq_hint">バンドをタッチしてドラッグ</string>
-    <string name="eq_note">出力ごとに専用のカーブを保持します。別のヘッドホンを接続すると、Spotters はそのカーブに切り替えます。ブーストした分だけ全体の音量を下げるので、音割れしません。</string>
+    <string name="eq_note">出力ごとに専用のカーブを保持します。別のヘッドホンを接続すると、Riff はそのカーブに切り替えます。ブーストした分だけ全体の音量を下げるので、音割れしません。</string>
     <string name="eq_flat">フラット</string>
     <string name="eq_bass_boost">低音強調</string>
     <string name="eq_bass_reducer">低音カット</string>
@@ -722,7 +722,7 @@
     <string name="lyrics_folder_title">歌詞ファイル</string>
     <string name="lyrics_folder_choose">音楽フォルダを選ぶ</string>
     <string name="lyrics_folder_forget">フォルダを解除</string>
-    <string name="lyrics_folder_note">Spotters は曲の隣にある同じ名前の .lrc ファイル(song.mp3 と song.lrc など)を表示します。Android 13 以降は音楽のあるフォルダを指定する必要があります。曲のタグに書き込まれた歌詞は指定しなくても読み込まれます。</string>
+    <string name="lyrics_folder_note">Riff は曲の隣にある同じ名前の .lrc ファイル(song.mp3 と song.lrc など)を表示します。Android 13 以降は音楽のあるフォルダを指定する必要があります。曲のタグに書き込まれた歌詞は指定しなくても読み込まれます。</string>
     <string name="stream_quality">ストリーミング音質</string>
     <string name="stream_quality_lossless">ロスレス</string>
     <string name="stream_quality_very_high">最高音質</string>
