@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,18 +85,18 @@ fun SplashScreen(onTimeout: () -> Unit) {
                     .size(120.dp)
                     .scale(logoScale)
                     .alpha(logoAlpha)
-                    .clip(RoundedCornerShape(30.dp))
+                    .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFFF5EDE3), Color(0xFFF5EDE3)),
+                            listOf(Color(0xFFE50914), Color(0xFFE50914)),
                         ),
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Default.GraphicEq,
+                    imageVector = Icons.Default.MusicNote,
                     contentDescription = "Spotter",
-                    tint = EditorialColors.DarkBackground,
+                    tint = Color.White,
                     modifier = Modifier.size(60.dp),
                 )
             }

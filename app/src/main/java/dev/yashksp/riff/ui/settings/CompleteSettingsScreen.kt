@@ -12,6 +12,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +27,8 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsChange: (Boolean) -> Unit, onBack: () -> Unit, onOpenAdvancedSettings: () -> Unit) {
+    val context = LocalContext.current
+    val unavailable: (String) -> Unit = { Toast.makeText(context, "$it: open All settings for available options", Toast.LENGTH_SHORT).show() }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xFF2B5A9F), 0.4f to Color(0xFF0F0F0F), 1f to Color.Black)).safeDrawingPadding()) {
         Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
@@ -39,12 +43,11 @@ fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsCha
                 }
                 Spacer(Modifier.height(18.dp))
             }
-            item { SettingsItem(Icons.Default.AddCircleOutline, "Create Playlist", onOpenAdvancedSettings) }
-            item { SettingsItem(Icons.Default.MusicNote, "Import from Spotify", onOpenAdvancedSettings) }
-            item { SettingsItem(Icons.Default.Download, "Downloads", onOpenAdvancedSettings) }
-            item { SettingsItem(Icons.Default.Settings, "Audio Quality", onOpenAdvancedSettings) }
-            item { SettingsItem(Icons.Default.Info, "About Spotter", onOpenAdvancedSettings) }
-            item { SettingsItem(Icons.Default.Settings, "All settings", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.MusicNote, "Import from Spotify", "Open Library to import a Spotify playlist") { unavailable("Import from Spotify") } }
+            item { SettingsItem(Icons.Default.Download, "Downloads", "View and manage offline songs") { unavailable("Downloads") } }
+            item { SettingsItem(Icons.Default.Settings, "Audio Quality", "Adjust streaming and download quality") { unavailable("Audio Quality") } }
+            item { SettingsItem(Icons.Default.Info, "About Spotter", "App information and support") { unavailable("About Spotter") } }
+            item { SettingsItem(Icons.Default.Settings, "All settings", "Open playback, appearance and profile options", onOpenAdvancedSettings) }
             item {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .3f)).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Jelly animations", color = Color.White, modifier = Modifier.weight(1f)); Switch(checked = jellyAnimationsEnabled, onCheckedChange = onJellyAnimationsChange)
@@ -56,8 +59,8 @@ fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsCha
 }
 
 @Composable
-private fun SettingsItem(icon: ImageVector, title: String, onClick: () -> Unit) {
+private fun SettingsItem(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .3f)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Color.White.copy(alpha = .7f)); Spacer(Modifier.width(16.dp)); Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f)); Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color.White.copy(alpha = .5f))
+        Icon(icon, null, tint = Color.White.copy(alpha = .7f)); Spacer(Modifier.width(16.dp)); Column(Modifier.weight(1f)) { Text(title, color = Color.White, fontSize = 16.sp); Text(subtitle, color = Color.White.copy(alpha = .7f), fontSize = 13.sp) }; Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color.White.copy(alpha = .5f))
     }
 }

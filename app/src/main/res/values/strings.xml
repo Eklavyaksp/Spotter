@@ -8,7 +8,7 @@
     values-it.
 -->
 <resources>
-    <string name="app_name">Riff</string>
+    <string name="app_name">Spotter</string>
 
     <!-- Shared -->
     <string name="back">Back</string>

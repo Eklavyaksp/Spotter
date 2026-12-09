@@ -2812,7 +2812,6 @@ fun RiffApp(
                             val tabRoutes = remember {
                                 listOf(
                                     Routes.HOME,
-                                    Routes.NEW,
                                     Routes.RADIO,
                                     Routes.LIBRARY,
                                     Routes.SEARCH,
@@ -2867,16 +2866,6 @@ fun RiffApp(
                                 ) {
                                     viewModel.clearPageHistory()
                                     navController.switchTab(Routes.HOME)
-                                }
-                                BarTab(
-                                    R.string.playlists,
-                                    PhosphorIcons.Fill.SquaresFour,
-                                    activeTab == Routes.NEW,
-                                    tabAccent,
-                                    barInk,
-                                ) {
-                                    viewModel.clearPageHistory()
-                                    navController.switchTab(Routes.NEW)
                                 }
                                 BarTab(
                                     R.string.tab_radio,
@@ -2989,39 +2978,6 @@ fun RiffApp(
                             onClick = {
                                 viewModel.clearPageHistory()
                                 navController.switchTab(Routes.HOME)
-                            },
-                        )
-                        tab(
-                            key = Routes.NEW,
-                            title = {
-                                Text(
-                                    stringResource(R.string.playlists),
-                                    fontSize = 9.sp,
-                                    lineHeight = 11.sp,
-                                    style = LocalTextStyle.current.copy(
-                                        platformStyle = androidx.compose.ui.text.PlatformTextStyle(
-                                            includeFontPadding = false,
-                                        ),
-                                        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
-                                            alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
-                                            trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
-                                        ),
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (activeTab == Routes.NEW) tabAccent else barInk,
-                                )
-                            },
-                            icon = {
-                                Icon(
-                                    PhosphorIcons.Fill.SquaresFour,
-                                    contentDescription = stringResource(R.string.playlists),
-                                    tint = if (activeTab == Routes.NEW) tabAccent else barInk,
-                                    modifier = Modifier.size(TabIcon),
-                                )
-                            },
-                            onClick = {
-                                viewModel.clearPageHistory()
-                                navController.switchTab(Routes.NEW)
                             },
                         )
                         tab(

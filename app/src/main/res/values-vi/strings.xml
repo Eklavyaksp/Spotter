@@ -6,7 +6,7 @@
     the "other" quantity, as Vietnamese has no plural form to distinguish.
 -->
 <resources>
-    <string name="app_name">Riff</string>
+    <string name="app_name">Spotter</string>
 
     <!-- Shared -->
     <string name="back">Quay lại</string>

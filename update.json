@@ -1,7 +1,7 @@
 {
-  "version": "2.12.27",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.27-universal.apk",
-  "size": 22434126,
-  "sha256": "e600496e13c37c40074e6a88d728fd286e7959fdaa6f24fa46e69e70ee3071e5",
-  "notes": "Updated splash, blue-gradient settings and animated welcome screen."
+  "version": "2.12.28",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.28-universal.apk",
+  "size": 22432790,
+  "sha256": "1a2ca631a5670f3f313b5de1262292d9ebc99f39fee823b02f8bd7d72254cd94",
+  "notes": "Updated splash, four navigation tabs and settings labels."
 }
