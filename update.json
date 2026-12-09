@@ -1,7 +1,7 @@
 {
-  "version": "2.12.24",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.24-arm64.apk",
-  "size": 18835229,
-  "sha256": "73829af96c611588f8741fe4055ca48187d3d6221a7be7934d6a170ce17c431e",
-  "notes": "Screenshot-inspired grouped Settings, saved local profile setup, dock shape choices, improved light theme contrast, and a clearer Spotify playlist loading fallback. Existing install data, lyrics, and playback ID are retained."
+  "version": "2.12.25",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.25-arm64.apk",
+  "size": 18835217,
+  "sha256": "49bde8d417304d36d50a40d10e8e299d4b2511aa4a7f582d7742523e26e39edd",
+  "notes": "Light theme home filters now have readable surfaces and ink, mini-player colors adapt to light/dark, and compact Home/Search dock buttons use the selected dock shape without dark glass dots. Existing install data and lyrics are retained."
 }

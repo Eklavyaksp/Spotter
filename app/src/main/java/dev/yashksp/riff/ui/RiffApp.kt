@@ -2452,13 +2452,9 @@ fun RiffApp(
                     // composition, so the fresh capture arrives on a node that
                     // has just been created and the correction is a cut nothing
                     // can fade. The glass simply keeps working.
-                    val barShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-
-                    val barGlass = Modifier.liquidGlass(
-                        config = barConfig,
-                        shape = barShape,
-                        highlightAlpha = 0.3f,
-                    )
+                    // Keep the tab slots on the same explicit light/dark film as
+                    // the bar. Reapplying the liquid-glass shader to these tiny
+                    // circles made them render as black dots in light mode.
                     // Spotify's dock is a flat, attached strip. Keep the
                     // tab bar's configured material, but don't put a glass
                     // pill behind the player accessory.
@@ -2690,7 +2686,7 @@ fun RiffApp(
                         // surfaces below draw nothing of their own — see the
                         // transparent colours — and this is what they are made
                         // of.
-                        tabBarContentModifier = barGlass,
+                        tabBarContentModifier = Modifier,
                         colors = FloatingTabBarDefaults.colors(
                             // A film over the glass, not nothing.
                             //
@@ -2708,7 +2704,7 @@ fun RiffApp(
                         shapes = FloatingTabBarDefaults.shapes(
                             tabBarShape = RoundedCornerShape(dockCorner),
                             tabShape = RoundedCornerShape((dockCorner.value * 0.72f).dp),
-                            standaloneTabShape = RoundedCornerShape(50),
+                            standaloneTabShape = RoundedCornerShape(dockCorner),
                             accessoryShape = RoundedCornerShape((dockCorner.value * 0.82f).dp),
                         ),
                         sizes = FloatingTabBarDefaults.sizes(

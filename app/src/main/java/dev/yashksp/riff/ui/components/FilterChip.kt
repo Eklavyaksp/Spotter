@@ -43,6 +43,13 @@ fun FilterChip(
     val contentColor = if (ink != Color.Unspecified) ink else base.copy(alpha = 0.9f)
     val selectedColor = base.copy(alpha = if (light) 0.1f else 0.3f)
     val glowUnselected = base.copy(alpha = if (light) 0.05f else 0.2f)
+    // LiquidButton's default film is deliberately dark. Give filters an
+    // explicit surface so a light page never gets black pills with black ink.
+    val chipSurface = when {
+        selected -> selectedColor
+        light -> Color.White.copy(alpha = 0.88f)
+        else -> Color.White.copy(alpha = 0.12f)
+    }
 
     LiquidButton(
         onClick = onClick,
@@ -55,7 +62,7 @@ fun FilterChip(
         glowRadius = 0.8f,
         // The theme's glow blur, which an explicit radius falls back to.
         glowBlurSigma = 4f,
-        surfaceColor = if (selected) selectedColor else Color.Unspecified,
+        surfaceColor = chipSurface,
         contentHeight = CHIP_HEIGHT,
         contentPadding = 12.dp,
     ) {

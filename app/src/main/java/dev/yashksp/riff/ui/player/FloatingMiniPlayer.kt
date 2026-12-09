@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -95,7 +96,7 @@ fun FloatingMiniPlayer(
     state: PlaybackState,
     positionMs: State<Long>,
     modifier: Modifier = Modifier,
-    contentColor: Color = Color.White,
+    contentColor: Color = Color.Unspecified,
     /**
      * Where the music is coming out, when it is not this phone.
      *
@@ -118,16 +119,20 @@ fun FloatingMiniPlayer(
     onSeek: (Long) -> Unit,
 ) {
     val fold = (collapseProgress ?: if (inline) 1f else 0f).coerceIn(0f, 1f)
+    val lightAppearance = dev.yashksp.riff.ui.theme.lightPage()
+    val miniInk = if (contentColor.isSpecified) contentColor else if (lightAppearance) Color(0xFF171717) else Color.White
     val artSize = androidx.compose.ui.unit.lerp(ArtSize, 36.dp, fold)
     val controlSize = androidx.compose.ui.unit.lerp(ControlSize, 36.dp, fold)
     val artworkPalette by rememberArtworkPalette(state.artworkUrl)
     val sampledColor = artworkPalette.firstOrNull() ?: Color(0xFF242428)
     // Blend the cover colour down before it reaches the text: the art still
     // gives the dock its tint, while the lower edge stays dark and readable.
-    val dockTop = lerp(sampledColor, Color(0xFF121212), 0.72f)
-    val dockBrush = remember(dockTop) {
+    val dockTop = if (lightAppearance) lerp(sampledColor, Color.White, 0.9f)
+        else lerp(sampledColor, Color(0xFF121212), 0.72f)
+    val dockBottom = if (lightAppearance) Color(0xFFF2F8F4) else Color(0xFF121212)
+    val dockBrush = remember(dockTop, dockBottom) {
         Brush.verticalGradient(
-            colors = listOf(dockTop.copy(alpha = 0.92f), Color(0xFF121212)),
+            colors = listOf(dockTop.copy(alpha = 0.98f), dockBottom),
         )
     }
     val scope = rememberCoroutineScope()
@@ -240,7 +245,7 @@ fun FloatingMiniPlayer(
                     if (state.smartRecommended) Icon(
                         PhosphorIcons.Regular.Sparkle,
                         contentDescription = null,
-                        tint = contentColor,
+                        tint = miniInk,
                         modifier = Modifier.padding(end = 4.dp).size(14.dp),
                     )
                 Text(
@@ -250,7 +255,7 @@ fun FloatingMiniPlayer(
                         MaterialTheme.typography.bodySmall,
                         fold,
                     ),
-                    color = contentColor,
+                    color = miniInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -265,11 +270,11 @@ fun FloatingMiniPlayer(
                         fontSize = 9.sp,
                         lineHeight = 9.sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                        color = contentColor.copy(alpha = 0.75f),
+                        color = miniInk.copy(alpha = 0.75f),
                         maxLines = 1,
                         modifier = Modifier
                             .padding(start = 6.dp)
-                            .border(1.dp, contentColor.copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                            .border(1.dp, miniInk.copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
                             .padding(horizontal = 4.dp, vertical = 1.dp),
                     )
                 }
@@ -278,7 +283,7 @@ fun FloatingMiniPlayer(
                     // The DJ choosing, and talking; see DjMark.
                     if (remoteLabel == null && isDjQueue(state.contextUri)) {
                         DjMark(
-                            color = contentColor,
+                            color = miniInk,
                             fontSize = 9.sp,
                             modifier = Modifier.padding(end = 5.dp),
                         )
@@ -310,7 +315,7 @@ fun FloatingMiniPlayer(
                         color = if (remoteLabel != null) {
                             MiniPlayerAccent
                         } else {
-                            contentColor.copy(alpha = 0.7f)
+                            miniInk.copy(alpha = 0.7f)
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -339,7 +344,7 @@ fun FloatingMiniPlayer(
                         contentDescription = stringResource(
                             if (liked) R.string.remove_from_liked else R.string.liked_songs,
                         ),
-                        tint = if (liked) MiniPlayerAccent else contentColor.copy(alpha = 0.8f),
+                        tint = if (liked) MiniPlayerAccent else miniInk.copy(alpha = 0.8f),
                         modifier = Modifier.size(21.dp),
                     )
                 }
@@ -352,7 +357,7 @@ fun FloatingMiniPlayer(
                     Icon(
                         PhosphorIcons.Fill.SkipForward,
                         contentDescription = stringResource(R.string.next),
-                        tint = contentColor,
+                        tint = miniInk,
                         modifier = Modifier.size(22.dp),
                     )
                 }
@@ -403,7 +408,7 @@ fun FloatingMiniPlayer(
                 .padding(horizontal = 14.dp)
                 .height(2.dp),
             color = MiniPlayerAccent,
-            trackColor = contentColor.copy(alpha = 0.18f),
+            trackColor = miniInk.copy(alpha = 0.18f),
             drawStopIndicator = {},
         )
     }
