@@ -1,7 +1,7 @@
 {
-  "version": "2.12.20",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.20-arm64.apk",
-  "size": 18903331,
-  "sha256": "602b7b9d63e551c51e1505550917776ef810f1393f9a1513ed52641bcd939fa4",
-  "notes": "Updates Spotter account sign-in and recommendations."
+  "version": "2.12.21",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.21-arm64.apk",
+  "size": 18906471,
+  "sha256": "87491f7f6fe6e07c5bfee8ee8a2dbe8d0d7b902d986b17b1da9baa91d85f2b8d",
+  "notes": "Refreshes Spotify-inspired dark surfaces and mini-player motion. Lyrics are unchanged."
 }

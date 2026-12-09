@@ -66,7 +66,9 @@ android {
     compileSdk = 37
     compileSdkMinor = 0
     buildToolsVersion = "36.0.0"
-    ndkVersion = ndkVersionForCargo
+    // Prebuilt native libraries don't need an installed NDK. Requiring one
+    // here made `spotters.nativeLibs` builds fail on machines with no NDK.
+    if (spottersNativeLibs == null) ndkVersion = ndkVersionForCargo
 
     defaultConfig {
         applicationId = "dev.yashksp.spotter"
@@ -74,8 +76,8 @@ android {
         minSdk = 26
         // soloist-android spike: 28 lets the app execute what it downloads.
         targetSdk = 35
-        versionCode = 96
-        versionName = "2.12.20"
+        versionCode = 97
+        versionName = "2.12.21"
         buildConfigField("String", "UPDATE_FEED", "\"${spottersUpdateFeed}\"")
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")
