@@ -1,7 +1,7 @@
 {
-  "version": "2.12.25",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.25-arm64.apk",
-  "size": 18835217,
-  "sha256": "49bde8d417304d36d50a40d10e8e299d4b2511aa4a7f582d7742523e26e39edd",
-  "notes": "Light theme home filters now have readable surfaces and ink, mini-player colors adapt to light/dark, and compact Home/Search dock buttons use the selected dock shape without dark glass dots. Existing install data and lyrics are retained."
+  "version": "2.12.26",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.26-universal.apk",
+  "size": 22431842,
+  "sha256": "c4fabb9847be3c638be4980da457ce0d0056f22ada45f4ce27713728ed35b8e0",
+  "notes": "Complete settings screen, saved Jelly animation setting, warm light/dark theme, editorial serif/sans typography, animated Spotter splash with Made By Yash, and onboarding updates."
 }
