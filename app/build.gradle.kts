@@ -77,8 +77,8 @@ android {
         minSdk = 26
         // soloist-android spike: 28 lets the app execute what it downloads.
         targetSdk = 35
-        versionCode = 102
-        versionName = "2.12.26"
+        versionCode = 103
+        versionName = "2.12.27"
         buildConfigField("String", "UPDATE_FEED", "\"${riffUpdateFeed}\"")
         buildConfigField("boolean", "VERBOSE_LOG", "false")
         buildConfigField("boolean", "GLASS_FLAGS", "false")

@@ -1,258 +1,63 @@
 package dev.yashksp.riff.ui.settings
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.absoluteValue
-
-object AppColors {
-    val Background = Color(0xFFF7F7F7)
-    val Surface = Color.White
-    val TextPrimary = Color(0xFF121212)
-    val TextSecondary = Color(0xFF666666)
-    val AccentGreen = Color(0xFF1DB954)
-    val GradientBlue = Color(0xFF1E90FF)
-}
 
 @Composable
-fun CompleteSettingsScreen(
-    jellyAnimationsEnabled: Boolean,
-    onJellyAnimationsChange: (Boolean) -> Unit,
-    onBack: () -> Unit,
-    onOpenAdvancedSettings: () -> Unit,
-) {
-    var selectedChipIndex by remember { mutableStateOf(0) }
-
-    val categories = listOf("Playback", "Audio", "Storage", "Account")
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(AppColors.Background),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(280.dp)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            AppColors.GradientBlue.copy(alpha = 0.6f),
-                            Color.Transparent,
-                        ),
-                    ),
-                ),
-        )
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 100.dp),
-        ) {
+fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsChange: (Boolean) -> Unit, onBack: () -> Unit, onOpenAdvancedSettings: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xFF2B5A9F), 0.4f to Color(0xFF0F0F0F), 1f to Color.Black)).safeDrawingPadding()) {
+        Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
+            Text("Settings", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.Black,
-                        )
-                    }
-                    Text(
-                        "Settings",
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                    )
-                    Icon(
-                        Icons.Default.Settings,
-                        contentDescription = null,
-                        tint = Color.Black,
-                    )
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White.copy(alpha = .08f)).clickable(onClick = onOpenAdvancedSettings).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(70.dp).clip(CircleShape).background(Color.White.copy(alpha = .2f)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(40.dp)) }
+                    Spacer(Modifier.width(16.dp))
+                    Column { Text("Profile", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text("View and edit your details", color = Color.White.copy(alpha = .7f)) }
+                }
+                Spacer(Modifier.height(18.dp))
+            }
+            item { SettingsItem(Icons.Default.AddCircleOutline, "Create Playlist", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.MusicNote, "Import from Spotify", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.Download, "Downloads", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.Settings, "Audio Quality", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.Info, "About Spotter", onOpenAdvancedSettings) }
+            item { SettingsItem(Icons.Default.Settings, "All settings", onOpenAdvancedSettings) }
+            item {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .3f)).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Jelly animations", color = Color.White, modifier = Modifier.weight(1f)); Switch(checked = jellyAnimationsEnabled, onCheckedChange = onJellyAnimationsChange)
                 }
             }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    categories.forEachIndexed { index, label ->
-                        val isSelected = index == selectedChipIndex
-                        val distance = (index - selectedChipIndex).absoluteValue
-
-                        val scale by animateFloatAsState(
-                            targetValue = if (isSelected) 1.1f else 1f,
-                            animationSpec = spring(Spring.DampingRatioMediumBouncy),
-                            label = "scale",
-                        )
-                        val offsetX by animateDpAsState(
-                            targetValue = when {
-                                index == selectedChipIndex -> 0.dp
-                                index < selectedChipIndex -> (-8 * distance).dp
-                                else -> (8 * distance).dp
-                            },
-                            animationSpec = spring(Spring.DampingRatioMediumBouncy),
-                            label = "offset",
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .offset(x = offsetX)
-                                .graphicsLayer {
-                                    scaleX = scale
-                                    scaleY = scale
-                                }
-                                .clip(RoundedCornerShape(50))
-                                .background(if (isSelected) Color.Black else Color.White)
-                                .clickable { selectedChipIndex = index }
-                                .padding(horizontal = 24.dp, vertical = 12.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (isSelected) Color.White else Color.Black,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            )
-                        }
-                    }
-                }
-            }
-
-            item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(AppColors.Surface),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "Jelly Animations",
-                                fontWeight = FontWeight.Bold,
-                                color = AppColors.TextPrimary,
-                            )
-                            Text(
-                                "Smooth bouncy physics",
-                                color = AppColors.TextSecondary,
-                                fontSize = 12.sp,
-                            )
-                        }
-                        Switch(
-                            checked = jellyAnimationsEnabled,
-                            onCheckedChange = onJellyAnimationsChange,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = AppColors.AccentGreen,
-                                uncheckedThumbColor = Color.Gray,
-                                uncheckedTrackColor = Color.LightGray,
-                            ),
-                        )
-                    }
-
-                    HorizontalDivider(
-                        color = Color.LightGray.copy(alpha = 0.3f),
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-
-                    SettingsNavigationRow(
-                        title = "High Quality Audio",
-                        subtitle = "Review playback quality options",
-                        onClick = onOpenAdvancedSettings,
-                    )
-                    SettingsNavigationRow(
-                        title = "Downloads",
-                        subtitle = "Manage offline songs and storage",
-                        onClick = onOpenAdvancedSettings,
-                    )
-                    SettingsNavigationRow(
-                        title = "All settings",
-                        subtitle = "Account, playback, appearance and more",
-                        onClick = onOpenAdvancedSettings,
-                    )
-                }
-            }
-            item {
-                Text(
-                    text = "MADE BY YASH",
-                    color = AppColors.TextSecondary,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 2.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 18.dp, bottom = 12.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
-            }
+            item { Text("MADE BY YASH", modifier = Modifier.fillMaxWidth().padding(top = 28.dp), color = Color.White.copy(alpha = .6f), letterSpacing = 3.sp, fontSize = 12.sp, textAlign = TextAlign.Center) }
         }
     }
 }
 
 @Composable
-private fun SettingsNavigationRow(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                fontWeight = FontWeight.Medium,
-                color = AppColors.TextPrimary,
-            )
-            Text(
-                subtitle,
-                color = AppColors.TextSecondary,
-                fontSize = 12.sp,
-            )
-        }
-        Icon(
-            Icons.Default.Settings,
-            contentDescription = null,
-            tint = AppColors.TextSecondary,
-        )
+private fun SettingsItem(icon: ImageVector, title: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .3f)).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Color.White.copy(alpha = .7f)); Spacer(Modifier.width(16.dp)); Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f)); Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color.White.copy(alpha = .5f))
     }
 }

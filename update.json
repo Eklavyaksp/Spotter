@@ -1,7 +1,7 @@
 {
-  "version": "2.12.26",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.26-universal.apk",
-  "size": 22431842,
-  "sha256": "c4fabb9847be3c638be4980da457ce0d0056f22ada45f4ce27713728ed35b8e0",
-  "notes": "Complete settings screen, saved Jelly animation setting, warm light/dark theme, editorial serif/sans typography, animated Spotter splash with Made By Yash, and onboarding updates."
+  "version": "2.12.27",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.27-universal.apk",
+  "size": 22434126,
+  "sha256": "e600496e13c37c40074e6a88d728fd286e7959fdaa6f24fa46e69e70ee3071e5",
+  "notes": "Updated splash, blue-gradient settings and animated welcome screen."
 }

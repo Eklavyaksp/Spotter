@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.Icon
@@ -82,13 +82,13 @@ fun SplashScreen(onTimeout: () -> Unit) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(86.dp)
+                    .size(120.dp)
                     .scale(logoScale)
                     .alpha(logoAlpha)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(30.dp))
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFFFAF8F5), Color(0xFFE8E2DC)),
+                            listOf(Color(0xFFF5EDE3), Color(0xFFF5EDE3)),
                         ),
                     ),
                 contentAlignment = Alignment.Center,
@@ -97,7 +97,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
                     imageVector = Icons.Default.GraphicEq,
                     contentDescription = "Spotter",
                     tint = EditorialColors.DarkBackground,
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(60.dp),
                 )
             }
             Spacer(Modifier.height(28.dp))
@@ -106,7 +106,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
                 color = EditorialColors.PrimaryTextDark,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Normal,
-                fontSize = 42.sp,
+                fontSize = 36.sp,
                 letterSpacing = (-0.5).sp,
                 modifier = Modifier.alpha(textAlpha).offset(y = textOffset.dp),
             )
