@@ -1,7 +1,7 @@
 {
-  "version": "2.12.21",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.21-arm64.apk",
-  "size": 18906471,
-  "sha256": "87491f7f6fe6e07c5bfee8ee8a2dbe8d0d7b902d986b17b1da9baa91d85f2b8d",
-  "notes": "Refreshes Spotify-inspired dark surfaces and mini-player motion. Lyrics are unchanged."
+  "version": "2.12.22",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Spotter-2.12.22-arm64.apk",
+  "size": 18977530,
+  "sha256": "b1e440f2df433ced3daa1b8c50b44c4f6ee199cde3a2b4aa87c4054835499c73",
+  "notes": "Adds the red transparent Spotter mark, a red-to-black app backdrop, a square edge-to-edge player/navigation dock, fixes the Settings index, and opens Spotify playlist links directly. Lyrics remain unchanged."
 }

@@ -356,7 +356,7 @@ private fun androidx.compose.foundation.layout.RowScope.BarTab(
  */
 private const val SEARCH_CIRCLE = "search-circle"
 
-/** How tall the open bar stands; measured off the reference. See barMargin. */
+/** How tall the open bar stands. */
 private val BarHeight = 61.dp
 
 /** The pages that are somewhere you are, rather than somewhere you went. */
@@ -2068,9 +2068,13 @@ fun SquareApp(
                                 pinned = pinnedPlaylists,
                                 canEdit = viewModel.canEditPlaylists,
                                 onCreatePlaylist = { naming = NamingRequest(null) },
-                                onImportSpotifyPlaylist = { link ->
-                                    viewModel.onSearchQuery(link)
-                                    navController.navigate(Routes.SEARCH) { launchSingleTop = true }
+                                onImportSpotifyPlaylist = { link, complete ->
+                                    viewModel.importSpotifyPlaylist(link) { error ->
+                                        if (error == null) {
+                                            navController.navigate(Routes.PLAYLIST) { launchSingleTop = true }
+                                        }
+                                        complete(error)
+                                    }
                                 },
                                 onPlaylistMenu = {
                                     // Whose it is, from the library's own index;
@@ -2442,7 +2446,7 @@ fun SquareApp(
                     // composition, so the fresh capture arrives on a node that
                     // has just been created and the correction is a cut nothing
                     // can fade. The glass simply keeps working.
-                    val barShape = androidx.compose.foundation.shape.RoundedCornerShape(percent = 50)
+                    val barShape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
 
                     val barGlass = Modifier.liquidGlass(
                         config = barConfig,
@@ -2552,25 +2556,8 @@ fun SquareApp(
 
                     // Before anything is drawn for real; see GlassWarmUp.
                     dev.lelonio.square.ui.glass.GlassWarmUp(pageBackdrop)
-                    // Two tabs and a circle beside them: the capsule takes what
-                    // is left of the row once the circle has its 80dp, and never
-                    // more than the 88dp a tab is designed for. Without this the
-                    // bar stretched to the screen and the tabs floated in it.
-                    // Measured off the reference, at its own density: a tab is
-                    // 88dp wide, the row is inset 16 while folded and 26 while
-                    // open, and everything is spaced by 8. Two tabs make a
-                    // narrower capsule than its three do, and the row centres
-                    // itself — which is the point of measuring the parts rather
-                    // than the whole.
-                    // Measured off the reference frame (314 px wide, bar 299 px
-                    // of it): the bar leaves about the same margin either side
-                    // as a tab is tall is wide — 17dp here once its own width is
-                    // taken off the screen. Folded it pulls in slightly, which
-                    // is what the reference does too.
-                    // Measured off the recording of the reference running on
-                    // this phone: 27 video pixels of a 720-wide capture, which
-                    // is 16dp here, and the same on both sides in both states.
-                    val barMargin = 16.dp
+                    // The tab dock is a full-width, softly squared surface so
+                    // it meets the mini player above it instead of floating.
 
                     // What one of the four gets, once the row's own margins and
                     // the search circle beside it have been taken off. Measured
@@ -2689,8 +2676,7 @@ fun SquareApp(
                         scrollConnection = tabBarScroll,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = barMargin)
-                            .padding(bottom = navBar + 8.dp),
+                            .padding(bottom = navBar),
                         // Where the glass goes in. The library applies this after
                         // its own background and before its padding, which is
                         // exactly the seam a pane of glass belongs in: the
@@ -2712,9 +2698,15 @@ fun SquareApp(
                             selectedTabBackgroundColor = puckWash,
                             selectedStandaloneTabBackgroundColor = puckWash,
                         ),
+                        shapes = FloatingTabBarDefaults.shapes(
+                            tabBarShape = RoundedCornerShape(8.dp),
+                            tabShape = RoundedCornerShape(6.dp),
+                            standaloneTabShape = RoundedCornerShape(8.dp),
+                            accessoryShape = RoundedCornerShape(0.dp),
+                        ),
                         sizes = FloatingTabBarDefaults.sizes(
                             // Measured off the reference running on this phone;
-                            // see the notes on barMargin.
+                            // see the notes on the edge-to-edge dock.
                             // What separates the lit slot from the bar's own
                             // edge. Measured off the reference: its puck stands
                             // four fifths of the bar's height, which is six
@@ -4119,7 +4111,20 @@ private fun AppBackdrop() {
     // itself, on the player, and on the controls that mean "this one, now" —
     // the play button, the lit tab, the row that is playing — which is where a
     // colour says something.
-    Box(Modifier.fillMaxSize().background(pageGround()))
+    Box(Modifier.fillMaxSize().background(pageGround())) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.72f)
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color(0xFF4A070D).copy(alpha = 0.38f),
+                        0.44f to Color(0xFF260509).copy(alpha = 0.20f),
+                        1f to Color.Transparent,
+                    ),
+                ),
+        )
+    }
 }
 
 @Composable

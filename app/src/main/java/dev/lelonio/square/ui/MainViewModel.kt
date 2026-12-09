@@ -1962,6 +1962,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Opens a public Spotify playlist link as a playlist page, including short share links. */
+    fun importSpotifyPlaylist(input: String, onResult: (String?) -> Unit) {
+        viewModelScope.launch {
+            val result = runCatching {
+                val link = withContext(Dispatchers.IO) {
+                    dev.lelonio.square.data.util.SpotifyLinkParser.resolve(input)
+                } ?: throw IllegalArgumentException("That Spotify link could not be opened. Check the link and try again.")
+                val playlist = link as? dev.lelonio.square.data.util.SpotifyLink.Playlist
+                    ?: throw IllegalArgumentException("Paste a Spotify playlist link to continue.")
+
+                // Playlist pages are owned by Spotify. Bring its source into
+                // view first so the page and the playback engine agree.
+                if (container.activeBackend.id != BackendId.SPOTIFY) {
+                    container.preferences.setBackend(BackendId.SPOTIFY)
+                }
+                openContext(playlist.uri, "")
+            }
+            result.exceptionOrNull()?.let {
+                if (it is CancellationException) throw it
+                android.util.Log.w(TAG, "Spotify playlist import failed: ${describe(it)}", it)
+            }
+            onResult(result.exceptionOrNull()?.let(::describe))
+        }
+    }
+
     private suspend fun resolveSpotifyLink(link: dev.lelonio.square.data.util.SpotifyLink): SearchResults =
         withContext(Dispatchers.IO) {
             when (link) {

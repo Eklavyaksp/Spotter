@@ -153,7 +153,7 @@ fun LibraryScreen(
     /** The artists the account follows; empty leaves the shelf out entirely. */
     artists: List<dev.lelonio.square.data.SearchItem> = emptyList(),
     onOpenArtist: (dev.lelonio.square.data.SearchItem) -> Unit = {},
-    onImportSpotifyPlaylist: (String) -> Unit = {},
+    onImportSpotifyPlaylist: (String, (String?) -> Unit) -> Unit = { _, complete -> complete("Playlist import is unavailable.") },
     /** The albums the account has saved; see MainViewModel.savedAlbums. */
     albums: List<CatalogPlaylist> = emptyList(),
     /** The podcasts the account follows; none leaves their chip out. */
@@ -170,6 +170,8 @@ fun LibraryScreen(
 ) {
     var importDialogOpen by remember { mutableStateOf(false) }
     var spotifyPlaylistUrl by remember { mutableStateOf("") }
+    var importError by remember { mutableStateOf<String?>(null) }
+    var importInProgress by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val linkEstimateKbps = remember(context) {
         (context.applicationContext as dev.lelonio.square.SquareApplication).quality
@@ -180,7 +182,7 @@ fun LibraryScreen(
             title = { Text("Import a Spotify playlist") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Paste a public Spotify playlist link. Spotter imports the track list and finds matches in the available music catalog; it does not download Spotify audio.", color = InkDim)
+                    Text("Paste a public Spotify playlist link. Spotter opens its track list using your connected Spotify source; it does not download Spotify audio.", color = InkDim)
                     Text(
                         if (linkEstimateKbps > 0) "Estimated network capacity · ${linkEstimateKbps} kbps"
                         else "Network estimate unavailable",
@@ -189,23 +191,49 @@ fun LibraryScreen(
                     )
                     OutlinedTextField(
                         value = spotifyPlaylistUrl,
-                        onValueChange = { spotifyPlaylistUrl = it },
+                        onValueChange = {
+                            spotifyPlaylistUrl = it
+                            importError = null
+                        },
                         label = { Text("Playlist link") },
                         placeholder = { Text("open.spotify.com/playlist/…") },
                         singleLine = true,
                     )
+                    importError?.let { error ->
+                        Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = spotifyPlaylistUrl.isNotBlank(),
+                    enabled = spotifyPlaylistUrl.isNotBlank() && !importInProgress,
                     onClick = {
-                        onImportSpotifyPlaylist(spotifyPlaylistUrl.trim())
-                        importDialogOpen = false
+                        importInProgress = true
+                        importError = null
+                        onImportSpotifyPlaylist(spotifyPlaylistUrl.trim()) { error ->
+                            importInProgress = false
+                            if (error == null) {
+                                importDialogOpen = false
+                                spotifyPlaylistUrl = ""
+                            } else {
+                                importError = error
+                            }
+                        }
                     },
-                ) { Text("Find playlist") }
+                ) {
+                    if (importInProgress) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("Open playlist")
+                    }
+                }
             },
-            dismissButton = { TextButton(onClick = { importDialogOpen = false }) { Text("Cancel") } },
+            dismissButton = {
+                TextButton(
+                    enabled = !importInProgress,
+                    onClick = { importDialogOpen = false },
+                ) { Text("Cancel") }
+            },
         )
     }
     when (state) {
@@ -393,7 +421,10 @@ fun LibraryScreen(
                         sort = { sortButton(Modifier.padding(end = 20.dp)) },
                         canEdit = canEdit,
                         onCreatePlaylist = onCreatePlaylist,
-                        onImportSpotifyPlaylist = { importDialogOpen = true },
+                        onImportSpotifyPlaylist = {
+                            importError = null
+                            importDialogOpen = true
+                        },
                         onOpenRecap = if (listeningEvents != null) ({ recapOpen = true }) else null,
                     )
                 }

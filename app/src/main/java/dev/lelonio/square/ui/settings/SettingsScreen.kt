@@ -332,6 +332,42 @@ fun SettingsScreen(
         },
         label = "settingsPage",
     ) { shown ->
+    // `open == null` is the Settings index, not a settings page. Render the
+    // page list here; previously the generic LazyColumn below only added rows
+    // for a specific page, so the initial screen contained just its heading.
+    if (shown == null) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(top = contentPadding.calculateTopPadding()),
+        ) {
+            heading(null)
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(
+                    top = 4.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 20.dp,
+                ),
+            ) {
+                items(
+                    items = SettingsPage.entries.filter { it != SettingsPage.Account || showSpotify },
+                    key = { it.name },
+                ) { page ->
+                    PageTile(page, Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        goTo(page)
+                    }
+                }
+                item("support") {
+                    SupportTile(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        uriHandler.openUri(KOFI_URL)
+                    }
+                }
+                item("footer") { IndexFooter() }
+            }
+        }
+        return@AnimatedContent
+    }
+
     if (shown == SettingsPage.ListeningStats) {
         Column(
             Modifier

@@ -19,6 +19,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -67,7 +68,6 @@ import dev.lelonio.square.ui.glass.backdrop.effects.vibrancy
 import dev.lelonio.square.ui.glass.backdrop.highlight.Highlight
 import dev.lelonio.square.ui.glass.backdrop.shadow.InnerShadow
 import dev.lelonio.square.ui.glass.backdrop.shadow.Shadow
-import dev.lelonio.square.ui.glass.shapes.ContinuousCapsule
 import kotlinx.coroutines.flow.collectLatest
 import dev.lelonio.square.ui.theme.LocalLightTheme
 import kotlinx.coroutines.flow.drop
@@ -261,7 +261,7 @@ fun LiquidBottomTabs(
                     .layerBackdrop(ownSurface)
                     .liquidGlass(
                         config = LocalGlassEffectConfig.current,
-                        shape = ContinuousCapsule(),
+                        shape = RoundedCornerShape(8.dp),
                         // Follows the setting like everything else; the shell of a
                         // panel switcher is not a different material from the bar.
                         blurRadiusDp = LocalGlassEffectConfig.current.blurRadius,
@@ -292,7 +292,7 @@ fun LiquidBottomTabs(
                     }
                 }
                 // Clip the row's rectangular touch glow, not its selector siblings.
-                .clip(ContinuousCapsule())
+                .clip(RoundedCornerShape(8.dp))
                 .then(interactiveHighlight.modifier)
                 .height(height)
                 .fillMaxWidth()
@@ -420,7 +420,7 @@ fun LiquidBottomTabs(
                 .then(slotGrowth)
                 .drawBackdrop(
                     backdrop = pressedBackdrop,
-                    shape = { ContinuousCapsule() },
+                    shape = { RoundedCornerShape(8.dp) },
                     effects = {
                         // At rest the slot is frosted like the bar under it:
                         // upstream's resting pill sits on the bar's glass and
@@ -494,7 +494,7 @@ fun LiquidBottomTabs(
                 .then(slotGrowth)
                 .drawBackdrop(
                     backdrop = tabsBackdrop,
-                    shape = { ContinuousCapsule() },
+                    shape = { RoundedCornerShape(8.dp) },
                     effects = slotLens,
                     highlight = null,
                     shadow = null,

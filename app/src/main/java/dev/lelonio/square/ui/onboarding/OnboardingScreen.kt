@@ -193,7 +193,7 @@ private fun stepOf(index: Int): String = stringResource(R.string.onboarding_step
 
 @Composable
 private fun Welcome(language: String, onLanguage: (String) -> Unit) {
-    AppIcon()
+    dev.lelonio.square.ui.components.SpotterAnimatedLogo(size = 84.dp)
     Spacer(Modifier.height(24.dp))
     SpottersWordmark(height = 26.dp)
     ProseText(stringResource(R.string.onboarding_welcome_1))

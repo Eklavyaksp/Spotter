@@ -220,13 +220,13 @@ fun FloatingMiniPlayer(
                 DjVoice(
                     Modifier
                         .size(artSize)
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp)),
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
                 )
             } else Artwork(
                 url = state.artworkUrl,
                 title = state.title,
                 modifier = Modifier.size(artSize),
-                corner = 9.dp,
+                corner = 4.dp,
                 decodeSize = ArtSize,
             )
 

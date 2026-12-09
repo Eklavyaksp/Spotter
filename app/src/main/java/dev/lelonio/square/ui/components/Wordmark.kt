@@ -55,11 +55,14 @@ fun AppLockup(
     plate: dev.lelonio.square.ui.glass.backdrop.Backdrop? = null,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (plate == null) {
-            AppGlyph(iconSize)
-        } else {
-            AppPlate(iconSize, plate)
-        }
+        // The header uses the supplied transparent red mark. Keep the launcher
+        // artwork (AppGlyph) for Android's home screen and system surfaces.
+        androidx.compose.foundation.Image(
+            painter = painterResource(R.drawable.spotter_header_mark),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(iconSize),
+        )
         Spacer(Modifier.width(iconSize * 0.32f))
         SpottersWordmark(nameHeight)
     }
@@ -149,7 +152,7 @@ fun AppGlyph(
         entered
     } else null
     androidx.compose.foundation.Image(
-        painter = painterResource(R.drawable.spotter_mark_v2),
+        painter = painterResource(R.drawable.spotter_header_mark),
         contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
         modifier = modifier.size(width = markWidth, height = size).then(

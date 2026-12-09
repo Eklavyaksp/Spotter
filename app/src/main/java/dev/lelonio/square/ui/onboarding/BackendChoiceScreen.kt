@@ -59,7 +59,7 @@ import dev.lelonio.square.ui.theme.InkDim
 @Composable
 fun BackendChoiceScreen(onChoose: (BackendId) -> Unit) {
     SetupScaffold(top = {}) {
-        AppIcon()
+        dev.lelonio.square.ui.components.SpotterAnimatedLogo(size = 84.dp)
         Spacer(Modifier.height(24.dp))
         SpottersWordmark(height = 26.dp)
         Spacer(Modifier.height(28.dp))
