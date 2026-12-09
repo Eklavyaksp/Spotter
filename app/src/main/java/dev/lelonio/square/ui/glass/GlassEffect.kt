@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -429,8 +430,10 @@ fun Modifier.liquidGlass(
     // backdrop capture, blur, and refraction on low-end phones as well.
     val shapeColor = Color(0xFF181818)
     return this
+        .graphicsLayer { layerBlock?.invoke(this) }
         .clip(shape)
         .background(shapeColor, shape)
+        .drawBehind { onDrawTint?.invoke(this) }
 }
 
 /** A hue nobody asked for; see [GlassEffectConfig.tintHue]. */
