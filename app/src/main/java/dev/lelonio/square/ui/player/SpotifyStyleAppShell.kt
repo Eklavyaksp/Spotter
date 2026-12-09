@@ -1,3 +1,26 @@
+/*
+ * Spotify-style visual shell for Spotter.
+ *
+ * Reference source map (GPL-3.0): https://github.com/Spotui/Spotui
+ * - Home shelves/cards: ui/screens/HomeScreen.kt
+ * - Search and browse tiles: ui/screens/SearchScreen.kt
+ * - Library/filter rows: ui/screens/LibraryScreeen.kt
+ * - Bottom navigation: ui/navigation/MainBottomNavigation.kt
+ * - Mini/full player and seek controls: ui/components/AppComponents.kt and
+ *   ui/screens/PlayerScreen.kt
+ * - Album, playlist, artist, queue, lyrics, and song actions: the matching
+ *   ui/screens/{Album,Playlist,Artist,Queue,Lyrics}Screen.kt and
+ *   ui/components/SongOptionsSheet.kt
+ *
+ * These screens in Spotui depend on its own Hilt graph, SpotifyTrack/SongsModel,
+ * repositories, and navigation routes. Spotter has a separate catalogue and
+ * playback service, so this preview shell uses Spotter-owned models and its
+ * actual screens remain hosted by SquareApp. The live floating player is
+ * adapted in FloatingMiniPlayer.kt and retains Spotter's swipe and press motion.
+ * The Spotui GPL-3.0 license is compatible with Spotter's GPL-3.0 project;
+ * preserve this attribution if this file is moved or split.
+ */
+
 package dev.lelonio.square.ui.player
 
 import androidx.compose.animation.AnimatedContent

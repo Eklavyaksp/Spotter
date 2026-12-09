@@ -2,7 +2,7 @@ package dev.lelonio.square.ui.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -11,21 +11,12 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
-import dev.lelonio.square.ui.glass.liquidGlass
 
 /**
- * A pane of glass over [backdrop].
+ * An opaque dark surface. The legacy name is kept for compatibility with screen call sites.
  *
- * One call for every glass surface outside the bottom bar: the sheets, the
- * menus, the cards a link opens, the player's own panels. What it is made of is
- * not decided here any more — it defers to the bar's [liquidGlass], so there is
- * a single answer in the app to what glass looks like, and changing it changes
- * everything at once.
- *
- * Everything degrades on its own below Android 13: the library checks for
- * RuntimeShader support and skips the refraction, leaving the blur, and below
- * Android 12 the blur goes too. What is left is a plain translucent surface, so
- * the screen stays usable rather than breaking on older phones.
+ * Existing screens still pass their backdrop and blur preferences; those values
+ * are intentionally ignored so every page uses the same Spotify-dark palette.
  */
 /**
  * Whether panes refresh what they are reflecting, or hold the last look at it.
@@ -66,81 +57,19 @@ fun GlassSurface(
     backdrop: Backdrop,
     shape: Shape,
     modifier: Modifier = Modifier,
-    /**
-     * How thick this pane is, as a multiple of the app's own frost.
-     *
-     * The one thing a caller still decides, and it is a ratio rather than a
-     * number of dp on purpose: a panel covering half the screen has to hide what
-     * is under it in a way a pill the size of a word does not, but both have to
-     * answer the setting. Fixed dp here is what made the player's surfaces stop
-     * listening to it — a hardcoded 8 next to a bar on 2 is a different
-     * material, whatever the slider says.
-     */
+    /** Legacy parameter; retained for source compatibility. */
     blurScale: Float = 1f,
-    /**
-     * The film, for the surfaces that do not get real glass.
-     *
-     * Where they do, the film comes from the shared recipe with everything else
-     * about the material. This is what an unsupported device, a shape the
-     * refraction cannot follow, or a moving player falls back to.
-     */
+    /** Optional surface color for selected/active surfaces. */
     surfaceColor: Color = Color.Unspecified,
-    /**
-     * The least this pane blurs, whatever the setting says.
-     *
-     * For the panes whose job is to stand in front of the page: a menu over a
-     * list, with the frost turned down to nothing, showed the list sharp
-     * through its own rows and could not be read (#132).
-     */
+    /** Legacy parameter; retained for source compatibility. */
     minBlurDp: Float = 0f,
     content: @Composable () -> Unit,
 ) {
-    // The same material the bottom bar is made of, so one app has one glass.
-    //
-    // The bar came from elsewhere and brought its own recipe with it, and next
-    // to it every other pane in this app read as a different substance: a
-    // different saturation, a different bend at the edge, and a thin white film
-    // where the bar has a lit grey one. Asking both recipes to agree by hand was
-    // the previous attempt and it changed nothing anybody could see, so there is
-    // only one recipe now — [Modifier.liquidGlass], the bar's own — and the
-    // parameters below are what a pane is still allowed to choose.
-    //
-    // Only how thick it is, in other words. How far it blurs is a real
-    // difference between a small pill and a panel covering half the screen; what
-    // the material *is* is not.
-    val config = dev.lelonio.square.ui.glass.LocalGlassEffectConfig.current
-    // The refraction is part of that recipe now, and it is the reason this takes
-    // a shape it can bend light along. Anything else keeps the film below.
-    val blurDp = (config.blurRadius * blurScale).coerceAtLeast(minBlurDp)
-    val cornerShape = shape as? CornerBasedShape
-    if (cornerShape == null) {
-        Box(
-            modifier.background(
-                color = if (surfaceColor.isSpecified) surfaceColor else FallbackFilm,
-                shape = shape,
-            ),
-        ) {
-            content()
-        }
-        return
-    }
-
-    // Held rather than dropped while the player travels; see LocalGlassEnabled.
-    val moving = !LocalGlassEnabled.current
-
+    // Keep the legacy API so screen call sites remain compatible.
     Box(
-        modifier.liquidGlass(
-            config = config,
-            shape = cornerShape,
-            blurRadiusDp = blurDp,
-            frozen = { moving },
-            // The bar's rim, not the library's default: the app's chrome is one
-            // material and the edge light is most of what says so.
-            highlightAlpha = BarHighlightAlpha,
-            // Panes sit over their own backdrop: the player's is the artwork
-            // behind it rather than the page under that.
-            ownBackdrop = backdrop,
-        ),
+        modifier
+            .clip(shape)
+            .background(if (surfaceColor.isSpecified) surfaceColor else Color(0xFF181818)),
     ) {
         content()
     }
@@ -155,5 +84,4 @@ fun GlassSurface(
  */
 internal const val BarHighlightAlpha = 0.3f
 
-/** What a pane looks like with the refraction switched off. */
-private val FallbackFilm = Color.White.copy(alpha = 0.12f)
+/** Spotify's dark card surface. */

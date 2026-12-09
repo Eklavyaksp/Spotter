@@ -87,8 +87,8 @@ private val ControlSize = 40.dp
 /**
  * What is playing, as the bar's accessory.
  *
- * The pill above the tabs when the bar is open and one of the three things on
- * the row when it has folded — the bar decides which, this only draws it.
+ * The Spotify-style player strip above the tabs and one of the folded bar's
+ * items. The bar decides which form to show; this draws the actual playback UI.
  */
 @Composable
 fun FloatingMiniPlayer(
@@ -133,8 +133,8 @@ fun FloatingMiniPlayer(
     val scope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
 
-    // iOS 26 style press response: the whole glass pill grows slightly while
-    // touched.
+    // Keep the press response on the flat dock; the animation belongs to the
+    // control, not the old glass surface.
     val pressInteractionSource = remember { MutableInteractionSource() }
     val isPressed by pressInteractionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
@@ -161,7 +161,7 @@ fun FloatingMiniPlayer(
                 scaleY = pressScale
             }
             .then(modifier)
-            .background(dockBrush, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .background(dockBrush)
             .then(glow.modifier)
             .clipToBounds()
             .then(glow.gestureModifier)

@@ -2432,11 +2432,6 @@ fun SquareApp(
                     } else {
                         glassConfig.copy(style = flat)
                     }
-                    val pillConfig = if (glassConfig.miniPlayerEnabled) {
-                        chromeConfig
-                    } else {
-                        glassConfig.copy(style = flat)
-                    }
                     // Nothing special while the bar changes shape.
                     //
                     // Two things were tried there and both were worse than what
@@ -2454,14 +2449,9 @@ fun SquareApp(
                         shape = barShape,
                         highlightAlpha = 0.3f,
                     )
-                    // The mini player uses the same glass settings with a
-                    // squarer Spotify-style dock silhouette.
-                    val miniPlayerShape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                    val pillGlass = Modifier.liquidGlass(
-                        config = pillConfig,
-                        shape = miniPlayerShape,
-                        highlightAlpha = 0.3f,
-                    )
+                    // Spotify's dock is a flat, attached strip. Keep the
+                    // tab bar's configured material, but don't put a glass
+                    // pill behind the player accessory.
 
                     // How far the player has to travel, for the pull that opens
                     // it. Read once here rather than per frame of the drag.
@@ -2496,7 +2486,6 @@ fun SquareApp(
                                     },
                                 modifier = accessoryModifier
                                     .fillMaxWidth()
-                                    .then(pillGlass)
                                     // Up to open the player, as it always was.
                                     // The pill's own drag detector locks to the
                                     // horizontal after the touch slop, so a

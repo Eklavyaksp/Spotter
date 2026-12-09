@@ -17,20 +17,25 @@ package dev.lelonio.square.ui.glass
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,79 +119,27 @@ fun LiquidButton(
     flat: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
-    val press = rememberGlassPressState()
-    press.enabled = enabled && isInteractive
-    press.stretch = stretch
-    press.pressGrowthDp = if (interactionScale == null) GlassPressDefaults.NativePressGrowthDp else null
-    press.interactionScale = interactionScale ?: 1f
-    press.anchor = anchor
-    val lightPage = isLightGlassPage()
-
-    // LOCAL CHANGE: the material is the app's, not this file's. Upstream picks
-    // its own vibrancy, blur and lens here, which is right for a catalog of one
-    // component and wrong in an app where the bottom bar is the reference: next
-    // to it these buttons read as a thinner, harder glass.
-    val configured = LocalGlassEffectConfig.current
-    val config = if (flat) configured.copy(style = GlassStyle.TRANSPARENT) else configured
-    // The shared film is drawn first; these are only what this particular
-    // control adds to it, then the ambient lift.
-    val drawSurface: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit = {
-        if (tint.isSpecified) {
-            drawRect(tint, blendMode = BlendMode.Hue)
-            drawRect(tint.copy(alpha = 0.75f))
-        }
-        if (surfaceColor.isSpecified) {
-            drawRect(surfaceColor)
-        }
-        if (wash.isSpecified) {
-            drawRect(
-                androidx.compose.ui.graphics.Brush.linearGradient(
-                    0f to wash,
-                    0.55f to wash.copy(alpha = wash.alpha * 0.34f),
-                    1f to Color.Transparent,
-                    start = androidx.compose.ui.geometry.Offset.Zero,
-                    end = androidx.compose.ui.geometry.Offset(size.width, size.height),
-                ),
-            )
-            // The light along the top, which is what says the
-            // surface is curved rather than printed.
-            drawRect(
-                androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.14f),
-                        Color.Transparent,
-                    ),
-                    endY = size.height * 0.6f,
-                ),
-            )
-        }
-        if (isInteractive) with(press) { drawAmbientLift(lightPage) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.97f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "spotifyButtonPress",
+    )
+    val buttonColor = when {
+        surfaceColor.isSpecified -> surfaceColor
+        tint.isSpecified -> tint
+        else -> Color(0xFF1F1F1F)
     }
-
-    // Upstream's LiquidGlassBlendGroup: inside one, the group draws this
-    // button's glass together with its neighbours', so they melt into one
-    // another as they meet, and the button draws only what sits on it.
-    val group = if (flat) null else LocalGlassBlendGroup.current
-    val member = remember(press, isInteractive) { GlassGroupMember(if (isInteractive) press else null) }
-    if (group != null) {
-        androidx.compose.runtime.DisposableEffect(group, member) {
-            group.register(member)
-            onDispose { group.unregister(member) }
-        }
-    }
-    val grouped = group != null && group.draws(member)
-    val density = androidx.compose.ui.platform.LocalDensity.current
-
+    val shapeModifier = Modifier.clip(shape)
     Row(
         modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .then(if (enabled) Modifier else Modifier.graphicsLayer { alpha = 0.5f })
-            // Read outside the stretch, as upstream's Listener and
-            // GestureDetector sit outside LiquidStretch.
-            .then(if (isInteractive) press.gestureModifier else Modifier)
             .then(
                 if (onLongClick != null) {
                     Modifier.combinedClickable(
-                        interactionSource = null,
+                        interactionSource = interaction,
                         indication = if (isInteractive) null else LocalIndication.current,
                         enabled = enabled,
                         role = Role.Button,
@@ -195,7 +148,7 @@ fun LiquidButton(
                     )
                 } else {
                     Modifier.clickable(
-                        interactionSource = null,
+                        interactionSource = interaction,
                         indication = if (isInteractive) null else LocalIndication.current,
                         enabled = enabled,
                         role = Role.Button,
@@ -203,56 +156,8 @@ fun LiquidButton(
                     )
                 }
             )
-            .then(
-                if (grouped) {
-                    Modifier
-                        .onGloballyPositioned {
-                            member.coordinates = it
-                            member.cornerRadiusPx = shape.topStart.toPx(
-                                androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat()),
-                                density,
-                            )
-                        }
-                        .graphicsLayer {
-                            if (isInteractive) press.applyTo(this)
-                            clip = true
-                            this.shape = shape
-                        }
-                        .drawBehind(drawSurface)
-                } else {
-                    Modifier.liquidGlass(
-                        config = config,
-                        shape = shape,
-                        blurRadiusDp = (config.blurRadius * blurScale).coerceAtLeast(0f),
-                        // LOCAL CHANGE: buttons sample the screen at a fraction of their
-                        // own resolution: five filter chips at the top of the home page
-                        // alone measured 8ms a frame at full size. Upstream's material
-                        // overrides this to full resolution where it runs.
-                        backdropScale = 0.4f,
-                        // The bar's rim, so a button beside it is cut from the same pane.
-                        highlightAlpha = dev.lelonio.square.ui.player.BarHighlightAlpha,
-                        ownBackdrop = backdrop,
-                        // Upstream's touch specular, on the rim nearest the finger.
-                        touch = if (isInteractive) {
-                            remember(press) { { GlassTouch(press.touchPosition, press.touchIntensity) } }
-                        } else {
-                            null
-                        },
-                        layerBlock = if (isInteractive) {
-                            remember(press) { { press.applyTo(this) } }
-                        } else {
-                            null
-                        },
-                        onDrawTint = drawSurface,
-                    )
-                }
-            )
-            // Over the label, inside the surface's clip, as GlassGlow paints.
-            .then(if (isInteractive) press.glowModifier(
-                if (glowColor.isSpecified) glowColor else glassGlowColor(lightPage),
-                glowRadius,
-                glowBlurSigma,
-            ) else Modifier)
+            .then(shapeModifier)
+            .background(buttonColor, shape)
             .height(contentHeight)
             .padding(horizontal = contentPadding),
         horizontalArrangement = Arrangement.spacedBy(8f.dp, Alignment.CenterHorizontally),

@@ -26,6 +26,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -69,9 +70,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
-import dev.lelonio.square.ui.glass.liquidGlass
-import dev.lelonio.square.ui.glass.shapes.ContinuousRoundedRectangle
 import dev.lelonio.square.ui.theme.spotterMotionDuration
 import kotlinx.coroutines.launch
 
@@ -100,7 +98,6 @@ fun GlassSheet(
     val dismiss by rememberUpdatedState(onDismiss)
 
     HostedSheet(active) {
-        val host = LocalGlassSheetHost.current
         val onClose = dismiss
         // SafeArea(bottom: true): above the navigation bar, and above the
         // keyboard where a field on the sheet has brought it up.
@@ -139,7 +136,6 @@ fun GlassSheet(
                     tween(spotterMotionDuration(100), easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)),
                     label = "sheetPress",
                 )
-                val shape = ContinuousRoundedRectangle(32.dp)
                 Column(
                     modifier
                         .padding(bottom = bottomInset)
@@ -182,12 +178,8 @@ fun GlassSheet(
                                 Modifier
                             },
                         )
-                        .liquidGlass(
-                            config = LocalGlassEffectConfig.current.copy(sheet = true),
-                            shape = shape,
-                            ownBackdrop = host?.backdrop
-                                ?: dev.lelonio.square.ui.glass.LocalAppBackdrop.current,
-                        )
+                        .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                        .background(Color(0xFF181818))
                         // Swallows the taps that would close the sheet.
                         .clickable(interactionSource = null, indication = null) {},
                 ) {

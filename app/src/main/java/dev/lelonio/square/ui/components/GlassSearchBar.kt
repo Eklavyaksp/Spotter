@@ -25,6 +25,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,12 +75,7 @@ import com.adamglin.phosphoricons.regular.X
 import dev.lelonio.square.R
 import dev.lelonio.square.ui.glass.LiquidButton
 import dev.lelonio.square.ui.glass.LocalAppBackdrop
-import dev.lelonio.square.ui.glass.LocalGlassEffectConfig
 import dev.lelonio.square.ui.glass.backdrop.Backdrop
-import dev.lelonio.square.ui.glass.glassGlowColor
-import dev.lelonio.square.ui.glass.isLightGlassPage
-import dev.lelonio.square.ui.glass.liquidGlass
-import dev.lelonio.square.ui.glass.rememberGlassPressState
 
 /** Upstream's `Curves.easeOutCubic`. */
 private val EaseOutCubic = CubicBezierEasing(0.215f, 0.61f, 0.355f, 1f)
@@ -104,13 +101,11 @@ fun GlassSearchBar(
     icon: androidx.compose.ui.graphics.vector.ImageVector? = PhosphorIcons.Regular.MagnifyingGlass,
     imeAction: ImeAction = ImeAction.Search,
 ) {
-    val light = isLightGlassPage()
     val surfaceBackdrop = backdrop ?: LocalAppBackdrop.current
-    // Upstream's glass-style colours.
-    val iconColor = if (light) Color(0x99000000) else Color(0x99FFFFFF)
-    val textColor = if (light) Color.Black.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.9f)
-    val placeholderColor = if (light) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.5f)
-    val cancelColor = if (light) Color(0xE6000000) else Color(0xE6FFFFFF)
+    val iconColor = Color(0xFFB3B3B3)
+    val textColor = Color.White
+    val placeholderColor = Color(0xFFB3B3B3)
+    val cancelColor = Color.White
     val shape = RoundedCornerShape(percent = 50)
 
     val focus = remember { FocusRequester() }
@@ -134,8 +129,6 @@ fun GlassSearchBar(
         tween(220, easing = EaseOutCubic),
         label = "searchPress",
     )
-    val press = rememberGlassPressState()
-
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
@@ -155,14 +148,8 @@ fun GlassSearchBar(
                         pressed = false
                     }
                 }
-                .then(press.gestureModifier)
-                .liquidGlass(
-                    config = LocalGlassEffectConfig.current,
-                    shape = shape,
-                    ownBackdrop = surfaceBackdrop,
-                )
-                // Upstream's GlassGlow at the field's radius of 1.5.
-                .then(press.glowModifier(glassGlowColor(light), radius = 1.5f))
+                .clip(shape)
+                .background(Color(0xFF1F1F1F))
                 .graphicsLayer { alpha = contentAlpha() }
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
