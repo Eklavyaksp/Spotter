@@ -134,6 +134,7 @@ private enum class Filter(@StringRes val label: Int, @StringRes val count: Int) 
  */
 @Composable
 fun LibraryScreen(
+    openImporterOnStart: Boolean = false,
     state: MainViewModel.UiState,
     contentPadding: PaddingValues,
     onRetry: () -> Unit,
@@ -168,7 +169,7 @@ fun LibraryScreen(
     listeningFromSpotify: Boolean = true,
     backdrop: Backdrop,
 ) {
-    var importDialogOpen by remember { mutableStateOf(false) }
+    var importDialogOpen by remember { mutableStateOf(openImporterOnStart) }
     var spotifyPlaylistUrl by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
     var importInProgress by remember { mutableStateOf(false) }

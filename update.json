@@ -1,7 +1,7 @@
 {
-  "version": "2.12.28",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.28-universal.apk",
-  "size": 22432790,
-  "sha256": "1a2ca631a5670f3f313b5de1262292d9ebc99f39fee823b02f8bd7d72254cd94",
-  "notes": "Updated splash, four navigation tabs and settings labels."
+  "version": "2.12.29",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.29-universal.apk",
+  "size": 22435110,
+  "sha256": "4e3f8e815622e00206505d262161ae6e4647bfd5ed887a5598a4a6ee7abcc535",
+  "notes": "Settings shortcuts now open their pages; Spotify playlist importer is accessible from Settings and checks the connection."
 }

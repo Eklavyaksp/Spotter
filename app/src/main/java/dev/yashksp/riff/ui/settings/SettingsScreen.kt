@@ -165,6 +165,7 @@ import dev.yashksp.riff.ui.theme.softShadow
  */
 @Composable
 fun SettingsScreen(
+    initialPage: String? = null,
     state: MainViewModel.UiState,
     webApi: MainViewModel.WebApiState,
     contentPadding: PaddingValues,
@@ -215,7 +216,7 @@ fun SettingsScreen(
      * Remembered across a rotation, since coming back to the top of the
      * settings after turning the phone is not what anyone meant to do.
      */
-    var open by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    var open by rememberSaveable { mutableStateOf<SettingsPage?>(SettingsPage.entries.firstOrNull { it.name == initialPage }) }
 
     // The back gesture closes the page first and leaves the settings second,
     // which is the order the screen is read in.

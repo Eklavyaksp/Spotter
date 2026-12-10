@@ -1984,6 +1984,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val playlist = link as? dev.yashksp.riff.data.util.SpotifyLink.Playlist
                     ?: throw IllegalArgumentException("Paste a Spotify playlist link to continue.")
 
+                check(container.spotifySignedIn) { "Connect Spotify in Settings before opening a Spotify playlist." }
+
                 // Playlist pages are owned by Spotify. Bring its source into
                 // view first so the page and the playback engine agree.
                 if (container.activeBackend.id != BackendId.SPOTIFY) {

@@ -852,6 +852,8 @@ fun RiffApp(
     // Open when a name is being asked for; the playlist is null when the name is
     // for one that does not exist yet.
     var naming by remember { mutableStateOf<NamingRequest?>(null) }
+    var requestedSettingsPage by remember { mutableStateOf<String?>(null) }
+    var openLibraryImporter by remember { mutableStateOf(false) }
 
     // Once, on the first composition that has a usable Web API session. The
     // ViewModel keeps what it fetched, so navigating away and back does not
@@ -2112,6 +2114,7 @@ fun RiffApp(
                         composable(Routes.LIBRARY) {
                             LaunchedEffect(backend, state is MainViewModel.UiState.Ready) { viewModel.syncListeningHistory() }
                             LibraryScreen(
+                                openImporterOnStart = openLibraryImporter,
                                 state = state,
                                 contentPadding = listPadding,
                                 onRetry = { viewModel.retryFailed() },
@@ -2125,6 +2128,7 @@ fun RiffApp(
                                 canEdit = viewModel.canEditPlaylists,
                                 onCreatePlaylist = { naming = NamingRequest(null) },
                                 onImportSpotifyPlaylist = { link, complete ->
+                                    openLibraryImporter = false
                                     viewModel.importSpotifyPlaylist(link) { error ->
                                         if (error == null) {
                                             navController.navigate(Routes.PLAYLIST) { launchSingleTop = true }
@@ -2165,7 +2169,9 @@ fun RiffApp(
                                 jellyAnimationsEnabled = jellyAnimationsEnabled,
                                 onJellyAnimationsChange = preferences::setJellyAnimationsEnabled,
                                 onBack = { navController.popBackStack() },
-                                onOpenAdvancedSettings = {
+                                onOpenImporter = { openLibraryImporter = true; navController.switchTab(Routes.LIBRARY) },
+                                onOpenAdvancedSettings = { page ->
+                                    requestedSettingsPage = page
                                     navController.navigate(Routes.ADVANCED_SETTINGS) {
                                         launchSingleTop = true
                                     }
@@ -2175,6 +2181,7 @@ fun RiffApp(
 
                         composable(Routes.ADVANCED_SETTINGS) {
                             SettingsScreen(
+                                initialPage = requestedSettingsPage,
                                 state = state,
                                 webApi = webApi,
                                 contentPadding = settingsPadding,
