@@ -75,6 +75,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
             .background(EditorialColors.DarkBackground),
         contentAlignment = Alignment.Center,
     ) {
+        dev.yashksp.riff.ui.fx.PixelSnowBackground(isSnowEnabled = true, modifier = Modifier.matchParentSize(), density = 70)
         Column(
             modifier = Modifier.offset(y = (-18).dp),
             horizontalAlignment = Alignment.CenterHorizontally,

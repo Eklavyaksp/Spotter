@@ -11,7 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsChange: (Boolean) -> Unit, onBack: () -> Unit, onOpenAdvancedSettings: (String?) -> Unit, onOpenImporter: () -> Unit) {
+    var selectedCategory by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xFF2B5A9F), 0.4f to Color(0xFF0F0F0F), 1f to Color.Black)).safeDrawingPadding()) {
         Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
@@ -39,14 +40,15 @@ fun CompleteSettingsScreen(jellyAnimationsEnabled: Boolean, onJellyAnimationsCha
                 }
                 Spacer(Modifier.height(18.dp))
             }
-            item { SettingsItem(Icons.Default.MusicNote, "Import from Spotify", "Open Library to import a Spotify playlist") { onOpenImporter() } }
-            item { SettingsItem(Icons.Default.Download, "Downloads", "View and manage offline songs") { onOpenAdvancedSettings("Downloads") } }
-            item { SettingsItem(Icons.Default.Settings, "Audio Quality", "Adjust streaming and download quality") { onOpenAdvancedSettings("Playback") } }
-            item { SettingsItem(Icons.Default.Info, "About Spotter", "App information and support") { onOpenAdvancedSettings("About") } }
+            item { JellyChipRow(listOf("All", "App", "About"), selectedCategory) { selectedCategory = it } }
+            if (selectedCategory != 2) item { SettingsItem(Icons.Default.MusicNote, "Import from Spotify", "Open Library to import a Spotify playlist") { onOpenImporter() } }
+            if (selectedCategory != 2) item { SettingsItem(Icons.Default.Download, "Downloads", "View and manage offline songs") { onOpenAdvancedSettings("Downloads") } }
+            if (selectedCategory != 2) item { SettingsItem(Icons.Default.Settings, "Audio Quality", "Adjust streaming and download quality") { onOpenAdvancedSettings("Playback") } }
+            if (selectedCategory != 1) item { SettingsItem(Icons.Default.Info, "About Spotter", "App information and support") { onOpenAdvancedSettings("About") } }
             item { SettingsItem(Icons.Default.Settings, "All settings", "Open playback, appearance and profile options") { onOpenAdvancedSettings(null) } }
             item {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = .3f)).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Jelly animations", color = Color.White, modifier = Modifier.weight(1f)); Switch(checked = jellyAnimationsEnabled, onCheckedChange = onJellyAnimationsChange)
+                    Text("Jelly animations", color = Color.White, modifier = Modifier.weight(1f)); SquishSwitch(checked = jellyAnimationsEnabled, onCheckedChange = onJellyAnimationsChange)
                 }
             }
             item { Text("MADE BY YASH", modifier = Modifier.fillMaxWidth().padding(top = 28.dp), color = Color.White.copy(alpha = .6f), letterSpacing = 3.sp, fontSize = 12.sp, textAlign = TextAlign.Center) }

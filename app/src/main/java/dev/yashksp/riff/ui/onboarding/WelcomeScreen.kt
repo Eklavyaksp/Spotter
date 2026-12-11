@@ -39,7 +39,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
             Text("Experience premium sound quality.\nMillions of songs, right in your pocket.", color = Color.White.copy(alpha = 0.7f), fontSize = 16.sp, lineHeight = 24.sp, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.weight(3f))
-        Button(onClick = onGetStarted, modifier = Modifier.fillMaxWidth().height(60.dp).alpha(buttonAlpha), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Get Started", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        dev.yashksp.riff.ui.components.SpecularButton(text = "Get Started", onClick = onGetStarted, modifier = Modifier.fillMaxWidth().height(60.dp).alpha(buttonAlpha))
         Spacer(Modifier.height(40.dp))
     }
 }

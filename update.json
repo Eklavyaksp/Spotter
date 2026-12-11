@@ -1,7 +1,7 @@
 {
-  "version": "2.12.29",
-  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.29-universal.apk",
-  "size": 22435110,
-  "sha256": "4e3f8e815622e00206505d262161ae6e4647bfd5ed887a5598a4a6ee7abcc535",
-  "notes": "Settings shortcuts now open their pages; Spotify playlist importer is accessible from Settings and checks the connection."
+  "version": "2.12.30",
+  "url": "https://raw.githubusercontent.com/Eklavyaksp/Spotter/main/Riff-2.12.30-universal.apk",
+  "size": 22432690,
+  "sha256": "b6f3f24034673c381ab0ba327bc9befd4d65ea7a8ee180e5ffd76e42d9cc36d9",
+  "notes": "Pixel snow on splash and Home, jelly settings controls, and specular welcome button."
 }
